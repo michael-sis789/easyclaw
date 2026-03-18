@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyClaw - Customize Your AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .form-section {
+            display: none;
+        }
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .option-card:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        .option-card.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        .progress-fill {
+            transition: width 0.4s ease;
+        }
+        .checkbox-custom:checked + div {
+            background: #667eea;
+            border-color: #667eea;
+        }
+        .radio-custom:checked + div {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        .radio-custom:checked + div .radio-dot {
+            background: #667eea;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-gray-900/95 backdrop-blur border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold mr-2">🦀</span>
+                    <span class="text-xl font-bold gradient-text">EasyClaw</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm text-gray-400">
+                        Customize Your AI
+                    </div>
+                    <div class="bg-gray-800 px-3 py-1 rounded-full text-xs">
+                        <span class="text-gray-400">Section:</span>
+                        <span id="progress-text" class="text-indigo-400 font-semibold ml-1">1/5</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-16 left-0 w-full h-1 bg-gray-800 z-40">
+        <div id="progress-bar" class="h-full gradient-bg progress-fill" style="width: 20%"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-32 px-4">
+        <div class="max-w-3xl mx-auto">
+            
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div id="industry-icon" class="text-5xl mb-4">🎬</div>
+                <h1 id="industry-title" class="text-3xl font-bold mb-2">Customize Your YouTuber Claw</h1>
+                <p class="text-gray-400">
+                    Answer a few questions to train your AI assistant. 
+                    This takes about <span id="time-estimate" class="text-indigo-400">10-15 minutes</span>.
+                </p>
+            </div>
+
+            <!-- Form -->
+            <form id="qa-form" class="space-y-6">
+                
+                <!-- Section 1: Channel Basics -->
+                <div id="section-1" class="form-section active">
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                        <h2 class="text-xl font-bold mb-6 flex items-center">
+                            <span class="w-8 h-8 gradient-bg rounded-full flex items-center justify-center text-sm mr-3">1</span>
+                            Channel Basics
+                        </h2>
+
+                        <div class="space-y-6">
+                            <!-- Channel Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">
+                                    Channel Name *
+                                </label>
+                                <input type="text" name="channel_name" required
+                                       class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-indigo-500 focus:outline-none"
+                                       placeholder="e.g., Tech With Ali">
+                            </div>
+
+                            <!-- Content Niche -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-3">
+                                    Content Niche *
+                                </label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="option-card border border-gray-600 rounded-lg p-3" onclick="selectOption('niche', 'tech')">
+                                        <input type="radio" name="niche" value="tech" class="radio-custom hidden">
+                                        <div class="flex items-center">
+                                            <span class="text-2xl mr-3">📱</span>
+                                            <div>
+                                                <div class="font-medium">Tech Reviews</div>
+                                            </div>
+                                            <div class="radio-dot ml-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-3" onclick="selectOption('niche', 'finance')">
+                                        <input type="radio" name="niche" value="finance" class="radio-custom hidden">
+                                        <div class="flex items-center">
+                                            <span class="text-2xl mr-3">💰</span>
+                                            <div>
+                                                <div class="font-medium">Finance/Crypto</div>
+                                            </div>
+                                            <div class="radio-dot ml-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-3" onclick="selectOption('niche', 'education')">
+                                        <input type="radio" name="niche" value="education" class="radio-custom hidden">
+                                        <div class="flex items-center">
+                                            <span class="text-2xl mr-3">📚</span>
+                                            <div>
+                                                <div class="font-medium">Education</div>
+                                            </div>
+                                            <div class="radio-dot ml-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-3" onclick="selectOption('niche', 'entertainment')">
+                                        <input type="radio" name="niche" value="entertainment" class="radio-custom hidden">
+                                        <div class="flex items-center">
+                                            <span class="text-2xl mr-3">🎭</span>
+                                            <div>
+                                                <div class="font-medium">Entertainment</div>
+                                            </div>
+                                            <div class="radio-dot ml-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                        </div>
+                                    </div>
+                                </divⱭiv>
+
+                            <!-- Posting Frequency -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-3">
+                                    Posting Frequency *
+                                </label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="option-card border border-gray-600 rounded-lg p-3" onclick="selectOption('frequency', 'daily')">
+                                        <input type="radio" name="frequency" value="daily" class="radio-custom hidden">
+                                        <div class="flex items-center">
+                                            <div class="font-medium">Daily</div>
+                                            <div class="radio-dot ml-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-3" onclick="selectOption('frequency', '3x_week')">
+                                        <input type="radio" name="frequency" value="3x_week" class="radio-custom hidden">
+                                        <div class="flex items-center">
+                                            <div class="font-medium">3x per Week</div>
+                                            <div class="radio-dot ml-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-3" onclick="selectOption('frequency', 'weekly')">
+                                        <input type="radio" name="frequency" value="weekly" class="radio-custom hidden">
+                                        <div class="flex items-center">
+                                            <div class="font-medium">Weekly</div>
+                                            <div class="radio-dot ml-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-3" onclick="selectOption('frequency', 'biweekly')">
+                                        <input type="radio" name="frequency" value="biweekly" class="radio-custom hidden">
+                                        <div class="flex items-center">
+                                            <div class="font-medium">Bi-weekly</div>
+                                            <div class="radio-dot ml-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Video Length -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-3">
+                                    Average Video Length *
+                                </label>
+                                <select name="video_length" required
+                                        class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-indigo-500 focus:outline-none">
+                                    <option value="">Select length...</option>
+                                    <option value="shorts">Shorts (under 60 seconds)</option>
+                                    <option value="medium">Medium (5-15 minutes)</option>
+                                    <option value="long">Long (15-30 minutes)</option>
+                                    <option value="deep_dive">Deep Dive (30+ minutes)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Content Style -->
+                <div id="section-2" class="form-section">
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                        <h2 class="text-xl font-bold mb-6 flex items-center">
+                            <span class="w-8 h-8 gradient-bg rounded-full flex items-center justify-center text-sm mr-3">2</span>
+                            Content Style
+                        </h2>
+
+                        <div class="space-y-6">
+                            <!-- Script Style -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-3">
+                                    Script Style Preference *
+                                </label>
+                                <div class="space-y-3">
+                                    <div class="option-card border border-gray-600 rounded-lg p-4" onclick="selectOption('script_style', 'conversational')">
+                                        <input type="radio" name="script_style" value="conversational" class="radio-custom hidden">
+                                        <div class="flex items-start">
+                                            <div class="radio-dot mt-1 mr-3 w-4 h-4 rounded-full border-2 border-gray-500 flex-shrink-0"></div>
+                                            <div>
+                                                <div class="font-medium">Conversational & Casual</div>
+                                                <div class="text-sm text-gray-400 mt-1">Like talking to a friend. Relaxed, natural flow.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-4" onclick="selectOption('script_style', 'professional')">
+                                        <input type="radio" name="script_style" value="professional" class="radio-custom hidden">
+                                        <div class="flex items-start">
+                                            <div class="radio-dot mt-1 mr-3 w-4 h-4 rounded-full border-2 border-gray-500 flex-shrink-0"></div>
+                                            <div>
+                                                <div class="font-medium">Professional & Educational</div>
+                                                <div class="text-sm text-gray-400 mt-1">Structured, informative, authoritative tone.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-4" onclick="selectOption('script_style', 'entertaining')">
+                                        <input type="radio" name="script_style" value="entertaining" class="radio-custom hidden">
+                                        <div class="flex items-start">
+                                            <div class="radio-dot mt-1 mr-3 w-4 h-4 rounded-full border-2 border-gray-500 flex-shrink-0"></div>
+                                            <div>
+                                                <div class="font-medium">Entertaining & Humorous</div>
+                                                <div class="text-sm text-gray-400 mt-1">High energy, jokes, engaging storytelling.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-4" onclick="selectOption('script_style', 'story')">
+                                        <input type="radio" name="script_style" value="story" class="radio-custom hidden">
+                                        <div class="flex items-start">
+                                            <div class="radio-dot mt-1 mr-3 w-4 h-4 rounded-full border-2 border-gray-500 flex-shrink-0"></div>
+                                            <div>
+                                                <div class="font-medium">Story-Driven & Narrative</div>
+                                                <div class="text-sm text-gray-400 mt-1">Focus on storytelling, emotional connection.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Voice Preference -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-3">
+                                    Voice Preference (for AI Voiceover)
+                                </label>
+                                <select name="voice_preference"
+                                        class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-indigo-500 focus:outline-none">
+                                    <option value="male_professional">Male - Professional</option>
+                                    <option value="male_casual">Male - Casual</option>
+                                    <option value="female_professional">Female - Professional</option>
+                                    <option value="female_casual">Female - Casual</option>
+                                    <option value="own_voice">My Own Voice (upload sample later)</option>
+                                </select>
+                            </div>
+
+                            <!-- Thumbnail Style -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-3">
+                                    Thumbnail Style *
+                                </label>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="option-card border border-gray-600 rounded-lg p-4 text-center" onclick="selectOption('thumbnail_style', 'clean')">
+                                        <input type="radio" name="thumbnail_style" value="clean" class="radio-custom hidden">
+                                        <div class="text-3xl mb-2">⬜</div>
+                                        <div class="font-medium">Clean & Minimal</div>
+                                        <div class="radio-dot mt-2 mx-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-4 text-center" onclick="selectOption('thumbnail_style', 'energy')">
+                                        <input type="radio" name="thumbnail_style" value="energy" class="radio-custom hidden">
+                                        <div class="text-3xl mb-2">⚡</div>
+                                        <div class="font-medium">High Energy</div>
+                                        <div class="radio-dot mt-2 mx-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-4 text-center" onclick="selectOption('thumbnail_style', 'professional')">
+                                        <input type="radio" name="thumbnail_style" value="professional" class="radio-custom hidden">
+                                        <div class="text-3xl mb-2">💼</div>
+                                        <div class="font-medium">Professional</div>
+                                        <div class="radio-dot mt-2 mx-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                    </div>
+
+                                    <div class="option-card border border-gray-600 rounded-lg p-4 text-center" onclick="selectOption('thumbnail_style', 'fun')">
+                                        <input type="radio" name="thumbnail_style" value="fun" class="radio-custom hidden">
+                                        <div class="text-3xl mb-2">😄</div>
+                                        <div class="font-medium">Fun & Playful</div>
+                                        <div class="radio-dot mt-2 mx-auto w-4 h-4 rounded-full border-2 border-gray-500"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="fixed bottom-0 left-0 w-full bg-gray-900 border-t border-gray-800 p-4">
+                    <div class="max-w-3xl mx-auto flex justify-between">
+                        <button type="button" id="prev-btn" onclick="prevSection()" 
+                                class="px-6 py-3 border border-gray-600 rounded-lg hover:bg-gray-800 transition hidden">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Previous
+                        </button>
+                        <button type="button" id="next-btn" onclick="nextSection()" 
+                                class="flex-1 ml-auto gradient-bg py-3 rounded-lg font-semibold transition hover:opacity-90">
+                            Continue
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                        
+                        <button type="submit" id="submit-btn"
+                                class="flex-1 ml-auto gradient-bg py-3 rounded-lg font-semibold transition hover:opacity-90 hidden">
+                            Generate My Claw
+                            <i class="fas fa-magic ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+
+        </div>
+    </main>
+
+    <script>
+        let currentSection = 1;
+        const totalSections = 2; // Simplified for demo
+
+        function selectOption(group, value) {
+            // Remove selected class from all options in group
+            document.querySelectorAll(`input[name="${group}"]`).forEach(input => {
+                input.closest('.option-card').classList.remove('selected');
+            });
+
+            // Add selected class to clicked option
+            const selectedCard = event.currentTarget;
+            selectedCard.classList.add('selected');
+            selectedCard.querySelector('input').checked = true;
+        }
+
+        function nextSection() {
+            if (validateSection(currentSection)) {
+                document.getElementById(`section-${currentSection}`).classList.remove('active');
+                currentSection++;
+                document.getElementById(`section-${currentSection}`).classList.add('active');
+                updateNavigation();
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function prevSection() {
+            document.getElementById(`section-${currentSection}`).classList.remove('active');
+            currentSection--;
+            document.getElementById(`section-${currentSection}`).classList.add('active');
+            updateNavigation();
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        function validateSection(section) {
+            const currentSectionEl = document.getElementById(`section-${section}`);
+            const requiredFields = currentSectionEl.querySelectorAll('[required]');
+            let valid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value) {
+                    valid = false;
+                    field.classList.add('border-red-500');
+                } else {
+                    field.classList.remove('border-red-500');
+                }
+            });
+
+            if (!valid) {
+                alert('Please fill in all required fields.');
+            }
+
+            return valid;
+        }
+
+        function updateNavigation() {
+            document.getElementById('prev-btn').classList.toggle('hidden', currentSection === 1);
+            document.getElementById('next-btn').classList.toggle('hidden', currentSection === totalSections);
+            document.getElementById('submit-btn').classList.toggle('hidden', currentSection !== totalSections);
+        }
+
+        function updateProgress() {
+            const progress = (currentSection / totalSections) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${currentSection}/${totalSections}`;
+        }
+
+        // Form submission
+        document.getElementById('qa-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            console.log('Form Data:', data);
+            
+            // Show success message
+            alert('Your Claw configuration has been saved! In production, this would generate your personalized SOUL.md and redirect to installation.');
+            
+            // Redirect to success/install page
+            // window.location.href = '/install-success';
+        });
+
+        // Get industry from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const industry = urlParams.get('industry') || 'youtuber';
+
+        // Update UI based on industry
+        const industryData = {
+            youtuber: { icon: '🎬', title: 'YouTuber', time: '10-15 minutes' },
+            sme_owner: { icon: '🏢', title: 'SME Owner', time: '15-20 minutes' },
+            trader: { icon: '📈', title: 'Trader', time: '5-10 minutes' }
+        };
+
+        const data = industryData[industry] || industryData.youtuber;
+        document.getElementById('industry-icon').textContent = data.icon;
+        document.getElementById('industry-title').textContent = `Customize Your ${data.title} Claw`;
+        document.getElementById('time-estimate').textContent = data.time;
+    </script>
+</body>
+</html>
