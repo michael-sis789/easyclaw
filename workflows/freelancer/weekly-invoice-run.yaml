@@ -1,0 +1,84 @@
+name: weekly-invoice-run
+version: "1.0"
+industry: freelancer
+description: "Automatically generate and send invoices every Friday"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "0 16 * * 5"  # 4 PM every Friday
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs: []
+
+outputs:
+  - invoices_sent
+  - total_amount
+
+steps:
+  1_track_time:
+    name: "Get Billable Hours"
+    skill: time-tracker
+    action: get_weekly_timesheet
+    params:
+      week: current
+      status: billable
+    output: timesheet
+    
+  2_group_by_client:
+    name: "Group Hours by Client"
+    action: group_by
+    input: "{{steps.1_track_time.output}}"
+    key: client_id
+    output: client_timesheets
+    
+  3_generate_invoices:
+    name: "Generate Invoices"
+    action: for_each
+    items: "{{steps.2_group_by_client.output}}"
+    steps:
+      - skill: invoice-automation
+        action: create_invoice
+        data:
+          client: "{{item.client}}"
+          line_items: "{{item.hours}}"
+          rate: "{{item.client_rate}}"
+          due_date: "{{now + 14 days}}"
+        output: invoice
+    output: invoices
+    
+  4_send_invoices:
+    name: "Send to Clients"
+    action: for_each
+    items: "{{steps.3_generate_invoices.output}}"
+    steps:
+      - skill: client-comm
+        action: send_invoice
+        to: "{{item.client_email}}"
+        invoice: "{{item}}"
+        message: |
+          Hi {{item.client_name}},
+          
+          Please find attached your invoice for this week.
+          
+          Total: {{item.total | format_currency}}
+          Due date: {{item.due_date}}
+          
+          Thank you!
+    output: sent_invoices
+    
+  5_notify_me:
+    name: "Summary Notification"
+    action: notification
+    type: whatsapp
+    message: |
+      📋 Weekly Invoices Sent
+      
+      Count: {{steps.4_send_invoices.output | length}}
+      Total: {{steps.4_send_invoices.output | sum(attribute='total') | format_currency}}
+      
+      Have a great weekend!
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Invoice run failed: {{error.message}}"

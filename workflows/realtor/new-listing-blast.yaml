@@ -1,0 +1,112 @@
+name: new-listing-blast
+version: "1.0"
+industry: realtor
+description: "Full marketing blast when new property is listed"
+author: "EasyClaw"
+trigger: manual
+
+inputs:
+  - name: property_details
+    type: object
+    required: true
+    description: "Property information (address, price, specs)"
+  - name: photos
+    type: array
+    description: "Property photos"
+
+outputs:
+  - listing_urls
+  - matched_clients
+  - social_posts
+
+steps:
+  1_create_listing:
+    name: "Create Property Listing"
+    skill: listing-manager
+    action: create
+    input:
+      property: "{{inputs.property_details}}"
+      photos: "{{inputs.photos}}"
+      description_style: professional
+    platforms:
+      - iproperty
+      - propertyguru
+      - mudah
+    output: listing_urls
+    
+  2_match_buyers:
+    name: "Match with Potential Buyers"
+    skill: client-matcher
+    action: find_matches
+    criteria:
+      budget_min: "{{inputs.property_details.price * 0.8}}"
+      budget_max: "{{inputs.property_details.price * 1.2}}"
+      location: "{{inputs.property_details.area}}"
+      property_type: "{{inputs.property_details.type}}"
+    output: matched_clients
+    
+  3_create_social_content:
+    name: "Create Social Media Posts"
+    skill: content-gen
+    action: create_posts
+    input:
+      property: "{{inputs.property_details}}"
+      platforms:
+        - facebook
+        - instagram
+        - whatsapp_status
+    output: social_content
+    
+  4_post_to_social:
+    name: "Post to Social Media"
+    skill: social-automation
+    action: publish
+    content: "{{steps.3_create_social_content.output}}"
+    schedule: immediate
+    output: social_posts
+    
+  5_notify_matched_clients:
+    name: "Alert Matched Clients"
+    action: for_each
+    items: "{{steps.2_match_buyers.output}}"
+    steps:
+      - action: notification
+        type: whatsapp
+        to: "{{item.phone}}"
+        message: |
+          Hi {{item.name}},
+          
+          Great news! A new property matching your criteria just hit the market:
+          
+          📍 {{inputs.property_details.address}}
+          💰 {{inputs.property_details.price | format_currency}}
+          🏠 {{inputs.property_details.bedrooms}} bed, {{inputs.property_details.bathrooms}} bath
+          
+          This matches your preferences for:
+          {{item.matching_criteria}}
+          
+          Interested? Reply YES to schedule a viewing!
+          
+          View listing: {{steps.1_create_listing.output[0]}}
+    output: client_notifications
+    
+  6_summary_report:
+    name: "Send Summary to Agent"
+    action: notification
+    type: email
+    to: "{{config.user.email}}"
+    subject: "🏠 New Listing Blast Complete"
+    message: |
+      Property: {{inputs.property_details.address}}
+      
+      ✅ Listings created: {{steps.1_create_listing.output | length}}
+      🎯 Matched clients: {{steps.2_match_buyers.output | length}}
+      📱 Social posts: {{steps.4_post_to_social.output | length}}
+      📨 Client alerts: {{steps.5_notify_matched_clients.output | length}}
+      
+      Total reach: {{steps.2_match_buyers.output | length}} potential buyers
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Listing blast failed: {{error.message}}"

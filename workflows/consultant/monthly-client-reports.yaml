@@ -1,0 +1,105 @@
+name: monthly-client-reports
+version: "1.0"
+industry: consultant
+description: "Generate comprehensive monthly reports for all clients"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "0 9 1 * *"  # 9 AM, 1st of every month
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs: []
+
+outputs:
+  - reports_generated
+  - reports_sent
+
+steps:
+  1_get_clients:
+    name: "Get Active Clients"
+    action: database_query
+    query: "SELECT * FROM clients WHERE status = 'active'"
+    output: clients
+    
+  2_process_each_client:
+    name: "Generate Reports"
+    action: for_each
+    items: "{{steps.1_get_clients.output}}"
+    steps:
+      - name: industry_research
+        skill: research-pro
+        action: industry_analysis
+        params:
+          industry: "{{item.industry}}"
+          period: last_month
+        output: research
+        
+      - name: data_analysis
+        skill: data-analyzer
+        action: analyze_metrics
+        input:
+          client_data: "{{item.data}}"
+          metrics: "{{item.kpis}}"
+        output: insights
+        
+      - name: competitor_analysis
+        skill: competitor-tracker
+        action: brief_report
+        params:
+          competitors: "{{item.competitors}}"
+        output: competitor_update
+        
+      - name: generate_report
+        skill: report-gen
+        action: create_pdf
+        template: monthly_consulting_report
+        data:
+          client_name: "{{item.name}}"
+          month: "{{last_month}}"
+          research: "{{industry_research.output}}"
+          insights: "{{data_analysis.output}}"
+          competitors: "{{competitor_analysis.output}}"
+          recommendations: "{{data_analysis.output.recommendations}}"
+        output: report_pdf
+        
+      - name: send_report
+        action: email
+        to: "{{item.email}}"
+        cc: "{{item.stakeholders}}"
+        subject: "Monthly Report - {{item.name}} - {{last_month}}"
+        body: |
+          Dear {{item.contact_name}},
+          
+          Please find attached your monthly consulting report for {{last_month}}.
+          
+          Key Highlights:
+          {{data_analysis.output.key_highlights}}
+          
+          Next Steps:
+          {{data_analysis.output.recommendations}}
+          
+          Best regards,
+          {{config.user.name}}
+        attachment: "{{generate_report.output}}"
+        output: email_sent
+    output: client_results
+    
+  3_summary:
+    name: "Send Summary to Consultant"
+    action: notification
+    type: email
+    to: "{{config.user.email}}"
+    subject: "Monthly Reports Sent"
+    message: |
+      Monthly reports completed!
+      
+      Clients processed: {{steps.2_process_each_client.output | length}}
+      Successful: {{steps.2_process_each_client.output | selectattr('email_sent', 'true') | length}}
+      Failed: {{steps.2_process_each_client.output | rejectattr('email_sent', 'true') | length}}
+      
+      Total time saved: ~{{steps.2_process_each_client.output | length * 2}} hours
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Monthly reports failed: {{error.message}}"

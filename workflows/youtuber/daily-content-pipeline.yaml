@@ -1,0 +1,103 @@
+name: daily-content-pipeline
+version: "1.0"
+industry: youtuber
+description: "Complete video creation pipeline from topic to published video"
+author: "EasyClaw"
+trigger: manual
+
+inputs:
+  - name: topic
+    type: string
+    required: true
+    description: "Video topic or title"
+  
+  - name: style
+    type: select
+    options: [educational, entertaining, news]
+    default: educational
+    description: "Video style"
+
+outputs:
+  - video_file
+  - thumbnail
+  - title
+  - description
+  - tags
+
+steps:
+  1_generate_script:
+    name: "Generate Script"
+    skill: script-voice
+    action: generate_script
+    input:
+      topic: "{{inputs.topic}}"
+      style: "{{inputs.style}}"
+      word_count: 1500
+    output: script_text
+    
+  2_generate_voice:
+    name: "Generate Voiceover"
+    skill: script-voice
+    action: text_to_speech
+    input:
+      text: "{{steps.1_generate_script.output}}"
+      voice: "professional"
+      language: "zh-CN"
+    output: audio_file
+    
+  3_generate_thumbnail:
+    name: "Create Thumbnail"
+    skill: thumbnail-gen
+    action: generate
+    input:
+      title: "{{inputs.topic}}"
+      style: "viral"
+      count: 3
+    output: thumbnail_options
+    
+  4_create_video:
+    name: "Edit Video"
+    skill: capcut-master
+    action: auto_edit
+    input:
+      script: "{{steps.1_generate_script.output}}"
+      audio: "{{steps.2_generate_voice.output}}"
+      thumbnail: "{{steps.3_generate_thumbnail.output[0]}}"
+      format: "9:16"  # Vertical for shorts/reels
+      captions: true
+    output: video_file
+    
+  5_optimize_seo:
+    name: "SEO Optimization"
+    skill: seo-optimizer
+    action: optimize_video
+    input:
+      topic: "{{inputs.topic}}"
+      platform: youtube
+    output:
+      title: optimized_title
+      description: optimized_description
+      tags: optimized_tags
+      
+  6_notify_completion:
+    name: "Send Notification"
+    action: notification
+    type: whatsapp
+    message: |
+      ✅ Video creation complete!
+      
+      Topic: {{inputs.topic}}
+      File: {{steps.4_create_video.output}}
+      
+      Ready to upload with:
+      Title: {{steps.5_optimize_seo.output.title}}
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "❌ Video pipeline failed at step {{error.step}}: {{error.message}}"
+  
+settings:
+  timeout: 1800  # 30 minutes
+  retry_count: 2
+  concurrent: false

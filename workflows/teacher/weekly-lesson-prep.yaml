@@ -1,0 +1,99 @@
+name: weekly-lesson-prep
+version: "1.0"
+industry: teacher
+description: "Generate next week's lesson plans, materials, and quizzes"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "0 20 * * 0"  # 8 PM every Sunday
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs:
+  - name: subject
+    type: select
+    options: [Mathematics, Science, English, History, Geography]
+    required: true
+  - name: grade_level
+    type: select
+    options: [Primary 1-6, Secondary 1-5, Form 6]
+    required: true
+
+outputs:
+  - lesson_plans
+  - materials
+  - quizzes
+
+steps:
+  1_plan_lessons:
+    name: "Generate Lesson Plans"
+    skill: lesson-planner
+    action: generate_week
+    params:
+      subject: "{{inputs.subject}}"
+      grade: "{{inputs.grade_level}}"
+      days: 5
+      include_objectives: true
+      include_activities: true
+    output: lesson_plans
+    
+  2_create_materials:
+    name: "Create Teaching Materials"
+    skill: content-gen
+    action: generate_materials
+    for: each_day
+    in: "{{steps.1_plan_lessons.output}}"
+    params:
+      topic: "{{day.topic}}"
+      format: slides
+      include_examples: true
+    output: daily_materials
+    
+  3_generate_quizzes:
+    name: "Create Quizzes"
+    skill: quiz-gen
+    action: generate
+    for: each_day
+    in: "{{steps.1_plan_lessons.output}}"
+    params:
+      topic: "{{day.topic}}"
+      question_count: 10
+      types: [multiple_choice, short_answer]
+      include_answer_key: true
+    output: daily_quizzes
+    
+  4_compile_package:
+    name: "Compile Weekly Package"
+    action: combine
+    files:
+      - "{{steps.1_plan_lessons.output}}"
+      - "{{steps.2_create_materials.output}}"
+      - "{{steps.3_generate_quizzes.output}}"
+    output: weekly_package
+    
+  5_upload_to_classroom:
+    name: "Upload to Google Classroom"
+    skill: classroom-integration
+    action: upload_week
+    data: "{{steps.4_compile_package.output}}"
+    output: upload_links
+    
+  6_notify:
+    name: "Send Confirmation"
+    action: notification
+    type: email
+    to: "{{config.user.email}}"
+    subject: "📚 Weekly Lesson Plans Ready"
+    message: |
+      Your lesson plans for {{inputs.subject}} ({{inputs.grade_level}}) are ready!
+      
+      📅 Week of {{now + 1 day | format_date}}
+      📄 5 lesson plans
+      📊 5 quizzes with answer keys
+      📎 Teaching materials
+      
+      Links: {{steps.5_upload_to_classroom.output}}
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Lesson prep failed: {{error.message}}"

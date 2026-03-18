@@ -1,0 +1,89 @@
+name: daily-business-digest
+version: "1.0"
+industry: sme_owner
+description: "Daily morning briefing with news, market updates, and business alerts"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "0 8 * * *"  # 8 AM daily
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs: []
+
+outputs:
+  - email_sent
+  - digest_content
+
+steps:
+  1_fetch_news:
+    name: "Fetch Business News"
+    skill: news-analyzer
+    action: fetch_summary
+    params:
+      sources:
+        - reuters
+        - bloomberg
+        - the_edge_markets
+      categories:
+        - business
+        - economy
+        - markets
+      max_articles: 5
+      language: zh
+    output: news_summary
+    
+  2_check_market:
+    name: "Market Update"
+    skill: market-monitor
+    action: get_changes
+    params:
+      assets:
+        - MYR/USD
+        - MYR/SGD
+        - GOLD
+        - WTI
+      period: 24h
+    output: market_changes
+    
+  3_check_invoices:
+    name: "Pending Invoices"
+    skill: invoice-automation
+    action: check_pending
+    params:
+      days_overdue: 7
+    output: pending_invoices
+    
+  4_check_reminders:
+    name: "Today's Reminders"
+    skill: reminder-bot
+    action: get_today
+    output: today_reminders
+    
+  5_compile_digest:
+    name: "Compile Digest"
+    action: template
+    template: business_digest
+    data:
+      date: "{{now | format_date}}"
+      news: "{{steps.1_fetch_news.output}}"
+      market: "{{steps.2_check_market.output}}"
+      invoices: "{{steps.3_check_invoices.output}}"
+      reminders: "{{steps.4_check_reminders.output}}"
+    output: digest_html
+    
+  6_send_email:
+    name: "Send Digest Email"
+    action: email
+    to: "{{config.user.email}}"
+    subject: "📊 Daily Business Digest - {{now | format_date}}"
+    body: "{{steps.5_compile_digest.output}}"
+    output: email_sent
+
+on_success:
+  action: log
+  message: "Daily digest sent successfully"
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Failed to generate daily digest: {{error.message}}"

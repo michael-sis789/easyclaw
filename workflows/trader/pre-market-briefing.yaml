@@ -1,0 +1,105 @@
+name: pre-market-briefing
+version: "1.0"
+industry: trader
+description: "Morning trading briefing with overnight market changes and news"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "30 8 * * 1-5"  # 8:30 AM, Mon-Fri
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs: []
+
+outputs:
+  - briefing_sent
+  - alerts_triggered
+
+steps:
+  1_overnight_changes:
+    name: "Overnight Market Changes"
+    skill: market-monitor
+    action: get_24h_changes
+    params:
+      assets:
+        - BTC
+        - ETH
+        - SPX
+        - NDX
+        - GLD
+        - USOIL
+    output: price_changes
+    
+  2_check_portfolio:
+    name: "Portfolio Status"
+    skill: portfolio-tracker
+    action: get_status
+    output:
+      total_value: portfolio_value
+      day_change: portfolio_change
+      alerts: portfolio_alerts
+    
+  3_market_news:
+    name: "Market News"
+    skill: news-analyzer
+    action: fetch_relevant
+    params:
+      sources:
+        - coindesk
+        - bloomberg
+        - reuters
+      keywords:
+        - bitcoin
+        - crypto
+        - federal reserve
+        - inflation
+        - market
+      max_articles: 3
+    output: market_news
+    
+  4_risk_check:
+    name: "Risk Assessment"
+    skill: risk-manager
+    action: check_limits
+    params:
+      max_drawdown: 5
+      check_positions: true
+    output: risk_status
+    
+  5_compile_briefing:
+    name: "Compile Briefing"
+    action: template
+    template: trading_briefing
+    data:
+      date: "{{now | format_date}}"
+      changes: "{{steps.1_overnight_changes.output}}"
+      portfolio:
+        value: "{{steps.2_check_portfolio.output.portfolio_value}}"
+        change: "{{steps.2_check_portfolio.output.portfolio_change}}"
+      news: "{{steps.3_market_news.output}}"
+      risk: "{{steps.4_risk_check.output}}"
+    output: briefing_text
+    
+  6_send_briefing:
+    name: "Send WhatsApp Briefing"
+    action: notification
+    type: whatsapp
+    message: "{{steps.5_compile_briefing.output}}"
+    output: briefing_sent
+    
+  7_check_alerts:
+    name: "Process Alerts"
+    action: conditional
+    condition: "{{steps.2_check_portfolio.output.portfolio_alerts | length > 0}}"
+    then:
+      - action: notification
+        type: whatsapp
+        priority: high
+        message: |
+          🚨 PORTFOLIO ALERTS
+          {{steps.2_check_portfolio.output.portfolio_alerts}}
+    output: alerts_triggered
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Market briefing failed: {{error.message}}"
