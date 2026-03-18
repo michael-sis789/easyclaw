@@ -8,24 +8,23 @@ import sqlite3
 import hashlib
 import secrets
 import json
-import smtplib
 import requests
 from datetime import datetime, timedelta
 from flask import Flask, request, jsonify, render_template, redirect
 from flask_cors import CORS
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
 import os
+
+# Import email service
+from email_service import EmailService
 
 app = Flask(__name__)
 CORS(app)
 
+# Initialize email service
+email_service = EmailService()
+
 # Configuration
 DB_PATH = 'easyclaw.db'
-SMTP_SERVER = os.getenv('SMTP_SERVER', 'smtp.gmail.com')
-SMTP_PORT = int(os.getenv('SMTP_PORT', 587))
-SMTP_USER = os.getenv('SMTP_USER', 'your-email@gmail.com')
-SMTP_PASS = os.getenv('SMTP_PASS', 'your-app-password')
 TOYYIBPAY_SECRET = os.getenv('TOYYIBPAY_SECRET', '')
 STRIPE_SECRET = os.getenv('STRIPE_SECRET', '')
 BASE_URL = os.getenv('BASE_URL', 'https://easyclaw.it.com')
@@ -54,23 +53,9 @@ def generate_token():
     """Generate unique installation token"""
     return secrets.token_urlsafe(32)
 
-def send_email(to_email, subject, body_html):
-    """Send email via SMTP"""
-    try:
-        msg = MIMEMultipart('alternative')
-        msg['From'] = SMTP_USER
-        msg['To'] = to_email
-        msg['Subject'] = subject
-        msg.attach(MIMEText(body_html, 'html'))
-        
-        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASS)
-            server.send_message(msg)
-        return True
-    except Exception as e:
-        print(f"Email error: {e}")
-        return False
+def send_welcome_email(to_email, install_token):
+    """Send welcome email using email service"""
+    return email_service.send_welcome_email(to_email, install_token)
 
 # ============ API ROUTES ============
 
@@ -458,58 +443,6 @@ echo ""
 '''
     
     return script, 200, {'Content-Type': 'text/plain'}
-
-# ============ HELPER FUNCTIONS ============
-
-def send_welcome_email(email, token):
-    """Send welcome email with installation link"""
-    subject = "🦀 Welcome to EasyClaw! Your Installation is Ready"
-    
-    body = f'''
-    <html>
-    <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; color: white;">
-            <h1>🦀 Welcome to EasyClaw!</h1>
-            <p>Your AI automation suite is ready for installation</p>
-        </div>
-        
-        <div style="padding: 30px; background: #f9f9f9;">
-            <h2>🎉 Payment Confirmed - RM50</h2>
-            <p>Thank you for choosing EasyClaw! Your lifetime access has been activated.</p>
-            
-            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                <h3>🔐 Your Installation Token</h3>
-                <code style="background: #f0f0f0; padding: 10px; display: block; word-break: break-all;">{token}</code>
-            </div>
-            
-            <h3>🚀 Quick Install (One Command)</h3>
-            <div style="background: #1a1a1a; color: #00ff00; padding: 15px; border-radius: 5px; font-family: monospace;">
-                curl -sL {BASE_URL}/i/{token} | bash
-            </div>
-            
-            <h3>📋 Installation Steps</h3>
-            <ol>
-                <li>Open Terminal on your Mac</li>
-                <li>Copy the command above</li>
-                <li>Paste and press Enter</li>
-                <li>Follow the prompts (takes ~5 minutes)</li>
-                <li>Enter your API key when asked</li>
-            </ol>
-            
-            <div style="text-align: center; margin: 30px 0;">
-                <a href="{BASE_URL}/login" style="background: #667eea; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">Go to Dashboard</a>
-            </div>
-            
-            <p style="color: #666; font-size: 12px;">
-                Token expires in 7 days. Need help? Reply to this email.<br>
-                EasyClaw - Malaysian SME Automation Suite
-            </p>
-        </div>
-    </body>
-    </html>
-    '''
-    
-    return send_email(email, subject, body)
 
 # ============ PAGE ROUTES ============
 
