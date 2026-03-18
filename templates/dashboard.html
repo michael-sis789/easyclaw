@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyClaw Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3); }
+        .ec-point-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .sidebar-link { transition: all 0.2s; }
+        .sidebar-link:hover, .sidebar-link.active { background: rgba(102, 126, 234, 0.1); border-left: 3px solid #667eea; }
+        .progress-ring { transform: rotate(-90deg); }
+        .skill-card { transition: all 0.3s; }
+        .skill-card:hover { transform: scale(1.02); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Top Navigation -->
+    <nav class="fixed w-full z-50 bg-gray-800/95 backdrop-blur border-b border-gray-700">
+        <div class="flex justify-between items-center h-16 px-6">
+            <div class="flex items-center">
+                <span class="text-2xl font-bold mr-2">🦀</span>
+                <span class="text-xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">EasyClaw</span>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <!-- EC Points Badge -->
+                <div class="ec-point-badge px-4 py-2 rounded-full flex items-center space-x-2">
+                    <i class="fas fa-coins text-yellow-300"></i>
+                    <span class="font-bold">EC Points:</span>
+                    <span id="ec-points-balance" class="font-bold text-lg">1,000</span>
+                </div>
+                
+                <!-- Language Selector -->
+                <select id="language-select" class="bg-gray-700 border border-gray-600 rounded-lg px-3 py-1 text-sm">
+                    <option value="en">🇺🇸 English</option>
+                    <option value="zh">🇨🇳 中文</option>
+                    <option value="ms">🇲🇾 Melayu</option>
+                </select>
+                
+                <!-- User Menu -->
+                <div class="relative">
+                    <button id="user-menu-btn" class="flex items-center space-x-2 hover:bg-gray-700 px-3 py-2 rounded-lg transition">
+                        <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-sm"></i>
+                        </div>
+                        <span id="user-email" class="text-sm">user@example.com</span>
+                        <i class="fas fa-chevron-down text-xs"></i>
+                    </button>
+                    
+                    <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-gray-800 rounded-lg shadow-xl border border-gray-700">
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700 rounded-t-lg"><i class="fas fa-cog mr-2"></i>Settings</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700"><i class="fas fa-key mr-2"></i>API Keys</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700 text-red-400"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex pt-16 min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-800 border-r border-gray-700 fixed h-full overflow-y-auto">
+            <div class="p-4">
+                <nav class="space-y-1">
+                    <a href="#" data-tab="overview" class="sidebar-link active flex items-center px-4 py-3 rounded-lg text-gray-300">
+                        <i class="fas fa-home w-6"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a href="#" data-tab="skills" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-300">
+                        <i class="fas fa-puzzle-piece w-6"></i>
+                        <span>My Skills</span>
+                        <span class="ml-auto bg-indigo-600 text-xs px-2 py-1 rounded-full">Free</span>
+                    </a>
+                    <a href="#" data-tab="marketplace" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-300">
+                        <i class="fas fa-store w-6"></i>
+                        <span>Skill Marketplace</span>
+                    </a>
+                    <a href="#" data-tab="api-service" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-300">
+                        <i class="fas fa-bolt w-6"></i>
+                        <span>API Service</span>
+                    </a>
+                    <a href="#" data-tab="workflows" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-300">
+                        <i class="fas fa-project-diagram w-6"></i>
+                        <span>Workflows</span>
+                    </a>
+                    <a href="#" data-tab="affiliate" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-300">
+                        <i class="fas fa-users w-6"></i>
+                        <span>Refer & Earn</span>
+                        <span class="ml-auto bg-green-600 text-xs px-2 py-1 rounded-full">RM10</span>
+                    </a>
+                    <a href="#" data-tab="analytics" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-300">
+                        <i class="fas fa-chart-line w-6"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="#" data-tab="partner" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-300">
+                        <i class="fas fa-handshake w-6"></i>
+                        <span>Become Partner</span>
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- Installation Status -->
+            <div class="p-4 border-t border-gray-700">
+                <div class="bg-gray-700/50 rounded-lg p-4">
+                    <h4 class="text-sm font-semibold mb-2">Installation Status</h4>
+                    <div class="flex items-center text-green-400 text-sm">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        <span>Completed</span>
+                    </div>
+                    <code class="block mt-2 text-xs bg-gray-900 p-2 rounded break-all">
+                        curl -sL easyclaw.it.com/i/xxxx
+                    </code>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-8">
+            
+            <!-- OVERVIEW TAB -->
+            <div id="overview" class="tab-content active">
+                <h1 class="text-3xl font-bold mb-2">Dashboard Overview</h1>
+                <p class="text-gray-400 mb-8">Welcome back! Here's your automation summary.</p>
+                
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-gray-800 rounded-xl p-6 card-hover border border-gray-700">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-400 text-sm">Active Skills</p>
+                                <p class="text-3xl font-bold mt-1">12</p>
+                            </div>
+                            <div class="w-12 h-12 bg-indigo-600/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-puzzle-piece text-indigo-400"></i>
+                            </div>
+                        </div>
+                        <p class="text-green-400 text-sm mt-2"><i class="fas fa-arrow-up mr-1"></i>3 free skills available</p>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-xl p-6 card-hover border border-gray-700">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-400 text-sm">API Usage (This Month)</p>
+                                <p class="text-3xl font-bold mt-1">847K</p>
+                                <p class="text-gray-500 text-xs">tokens</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-600/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-bolt text-purple-400"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-gray-400">Quota</span>
+                                <span class="text-gray-400">847K / 1M</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-xl p-6 card-hover border border-gray-700">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-400 text-sm">Tasks Automated</p>
+                                <p class="text-3xl font-bold mt-1">2,451</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-600/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-robot text-green-400"></i>
+                            </div>
+                        </div>
+                        <p class="text-green-400 text-sm mt-2"><i class="fas fa-arrow-up mr-1"></i>+127 this week</p>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-xl p-6 card-hover border border-gray-700">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-400 text-sm">EC Points Balance</p>
+                                <p class="text-3xl font-bold mt-1 text-pink-400">1,000</p>
+                                <p class="text-gray-500 text-xs">≈ RM10.00</p>
+                            </div>
+                            <div class="w-12 h-12 bg-pink-600/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-coins text-pink-400"></i>
+                            </div>
+                        </div>
+                        <button onclick="showTab('affiliate')" class="text-pink-400 text-sm mt-2 hover:underline">
+                            <i class="fas fa-gift mr-1"></i>Earn more points
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-gray-800 rounded-xl p-6 mb-8 border border-gray-700">
+                    <h2 class="text-xl font-bold mb-4">Quick Actions</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button class="gradient-bg py-3 px-4 rounded-lg font-semibold hover:opacity-90 transition">
+                            <i class="fas fa-play mr-2"></i>Run Workflow
+                        </button>
+                        <button class="bg-gray-700 py-3 px-4 rounded-lg font-semibold hover:bg-gray-600 transition">
+                            <i class="fas fa-plus mr-2"></i>Add Skill
+                        </button>
+                        <button class="bg-gray-700 py-3 px-4 rounded-lg font-semibold hover:bg-gray-600 transition">
+                            <i class="fas fa-key mr-2"></i>Update API Key
+                        </button>
+                        <button class="bg-gray-700 py-3 px-4 rounded-lg font-semibold hover:bg-gray-600 transition">
+                            <i class="fas fa-download mr-2"></i>Export Logs
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                        <h2 class="text-xl font-bold mb-4">Recent Activity</h2>
+                        <div class="space-y-3">
+                            <div class="flex items-center p-3 bg-gray-700/50 rounded-lg">
+                                <div class="w-10 h-10 bg-green-600/20 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-check text-green-400"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium">News Briefing Generated</p>
+                                    <p class="text-sm text-gray-400">9 AM daily briefing completed</p>
+                                </div>
+                                <span class="text-xs text-gray-500">2m ago</span>
+                            </div>
+                            <div class="flex items-center p-3 bg-gray-700/50 rounded-lg">
+                                <div class="w-10 h-10 bg-blue-600/20 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-chart-line text-blue-400"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium">Market Alert Triggered</p>
+                                    <p class="text-sm text-gray-400">BTC +3.2% in 1 hour</p>
+                                </div>
+                                <span class="text-xs text-gray-500">15m ago</span>
+                            </div>
+                            <div class="flex items-center p-3 bg-gray-700/50 rounded-lg">
+                                <div class="w-10 h-10 bg-purple-600/20 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-robot text-purple-400"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium">CS Bot Responded</p>
+                                    <p class="text-sm text-gray-400">12 customer queries handled</p>
+                                </div>
+                                <span class="text-xs text-gray-500">1h ago</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                        <h2 class="text-xl font-bold mb-4">Recommended for You</h2>
+                        <div class="space-y-3">
+                            <div class="flex items-center p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700 transition cursor-pointer">
+                                <div class="text-2xl mr-3">📊</div>
+                                <div class="flex-1">
+                                    <p class="font-medium">Advanced Analytics</p>
+                                    <p class="text-sm text-gray-400">Upgrade for deeper insights</p>
+                                </div>
+                                <span class="text-indigo-400 font-semibold">Free</span>
+                            </div>
+                            <div class="flex items-center p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700 transition cursor-pointer">
+                                <div class="text-2xl mr-3">🤖</div>
+                                <div class="flex-1">
+                                    <p class="font-medium">WhatsApp Auto-Reply</p>
+                                    <p class="text-sm text-gray-400">24/7 customer support bot</p>
+                                </div>
+                                <span class="text-pink-400 font-semibold">200 EC</span>
+                            </div>
+                            <div class="flex items-center p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700 transition cursor-pointer">
+                                <div class="text-2xl mr-3">📹</div>
+                                <div class="flex-1">
+                                    <p class="font-medium">Video Auto-Editor</p>
+                                    <p class="text-sm text-gray-400">AI-powered video editing</p>
+                                </div>
+                                <span class="text-pink-400 font-semibold">500 EC</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SKILLS TAB -->
+            <div id="skills" class="tab-content">
+                <h1 class="text-3xl font-bold mb-2">My Skills</h1>
+                <p class="text-gray-400 mb-8">Manage your installed AI skills</p>
+                
+                <!-- Free Skills Section -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-bold mb-4 flex items-center">
+                        <span class="bg-green-600 text-xs px-2 py-1 rounded mr-2">FREE</span>
+                        Basic Skills (Included)
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="free-skills-list">
+                        <!-- Free skills populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Premium Skills Section -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4 flex items-center">
+                        <span class="bg-pink-600 text-xs px-2 py-1 rounded mr-2">PREMIUM</span>
+                        Purchased Skills
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="premium-skills-list">
+                        <!-- Premium skills populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- API SERVICE TAB -->
+            <div id="api-service" class="tab-content">
+                <h1 class="text-3xl font-bold mb-2">API Service</h1>
+                <p class="text-gray-400 mb-8">Manage your AI API keys and usage</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Option 1: Bring Your Own Key -->
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-blue-600/20 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-key text-blue-400 text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold">Use Your Own API Key</h2>
+                                <p class="text-gray-400 text-sm">Connect your existing Kimi/OpenAI account</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Select Provider</label>
+                                <select id="api-provider" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3">
+                                    <option value="kimi">Kimi (Moonshot AI)</option>
+                                    <option value="openai">OpenAI</option>
+                                    <option value="anthropic">Anthropic (Claude)</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">API Key</label>
+                                <input type="password" id="api-key-input" 
+                                       class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3"
+                                       placeholder="sk-xxxxxxxxxxxxxxxx">
+                                <p class="text-xs text-gray-500 mt-1">Your key is encrypted and stored securely</p>
+                            </div>
+                            
+                            <button onclick="saveApiKey()" class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-semibold transition">
+                                <i class="fas fa-save mr-2"></i>Save API Key
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4 p-4 bg-blue-600/10 rounded-lg border border-blue-600/30">
+                            <p class="text-sm text-blue-300">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                You pay directly to the provider. We add no markup.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Option 2: EasyClaw Managed -->
+                    <div class="bg-gray-800 rounded-xl p-6 border border-pink-500/50 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-pink-600 text-xs px-3 py-1 rounded-bl-lg">POPULAR</div>
+                        
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-pink-600/20 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-bolt text-pink-400 text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold">EasyClaw Managed API</h2>
+                                <p class="text-gray-400 text-sm">We handle everything +10% on Kimi price</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg">
+                                <span>Basic Plan</span>
+                                <span class="font-bold">500K tokens / month</span>
+                                <span class="text-pink-400">500 EC Points</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg">
+                                <span>Pro Plan</span>
+                                <span class="font-bold">2M tokens / month</span>
+                                <span class="text-pink-400">1,800 EC Points</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg">
+                                <span>Business Plan</span>
+                                <span class="font-bold">10M tokens / month</span>
+                                <span class="text-pink-400">8,000 EC Points</span>
+                            </div>
+                        </div>
+                        
+                        <button onclick="subscribeToApiPlan()" class="w-full gradient-bg py-3 rounded-lg font-semibold mt-4 transition">
+                            <i class="fas fa-rocket mr-2"></i>Subscribe with EC Points
+                        </button>
+                        
+                        <div class="mt-4 space-y-2 text-sm text-gray-400">
+                            <p><i class="fas fa-check text-green-400 mr-2"></i>No need to manage API keys</p>
+                            <p><i class="fas fa-check text-green-400 mr-2"></i>Usage monitoring & alerts</p>
+                            <p><i class="fas fa-check text-green-400 mr-2"></i>Pay with EC Points (earned from referrals)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AFFILIATE TAB -->
+            <div id="affiliate" class="tab-content">
+                <h1 class="text-3xl font-bold mb-2">Refer & Earn</h1>
+                <p class="text-gray-400 mb-8">Invite friends and earn EC Points for API services</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 text-center">
+                        <div class="text-4xl mb-2">🎁</div>
+                        <p class="text-gray-400">You Earn</p>
+                        <p class="text-4xl font-bold text-pink-400">1,000 EC</p>
+                        <p class="text-sm text-gray-500">per referral</p>
+                    </div>
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 text-center">
+                        <div class="text-4xl mb-2">💰</div>
+                        <p class="text-gray-400">Value</p>
+                        <p class="text-4xl font-bold text-green-400">RM10</p>
+                        <p class="text-sm text-gray-500">worth of API credits</p>
+                    </div>
+                    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 text-center">
+                        <div class="text-4xl mb-2">👥</div>
+                        <p class="text-gray-400">Total Referrals</p>
+                        <p class="text-4xl font-bold text-indigo-400">0</p>
+                        <p class="text-sm text-gray-500">friends joined</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <h2 class="text-xl font-bold mb-4">Your Referral Link</h2>
+                    <div class="flex gap-4">
+                        <input type="text" id="referral-link" readonly 
+                               class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-gray-300"
+                               value="https://easyclaw.it.com/?ref=USER123">
+                        <button onclick="copyReferralLink()" class="bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-lg font-semibold transition">
+                            <i class="fas fa-copy mr-2"></i>Copy
+                        </button>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <h3 class="font-semibold mb-3">Share on:</h3>
+                        <div class="flex gap-3">
+                            <button class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition">
+                                <i class="fab fa-whatsapp mr-2"></i>WhatsApp
+                            </button>
+                            <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition">
+                                <i class="fab fa-facebook mr-2"></i>Facebook
+                            </button>
+                            <button class="bg-sky-500 hover:bg-sky-600 px-4 py-2 rounded-lg transition">
+                                <i class="fab fa-telegram mr-2"></i>Telegram
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PARTNER TAB -->
+            <div id="partner" class="tab-content">
+                <h1 class="text-3xl font-bold mb-2">Become a Partner</h1>
+                <p class="text-gray-400 mb-8">White-label EasyClaw for your business</p>
+                
+                <div class="bg-gray-800 rounded-xl p-8 border border-gray-700">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h2 class="text-2xl font-bold mb-4">White-Label Program</h2>
+                            <ul class="space-y-3 text-gray-300">
+                                <li><i class="fas fa-check text-green-400 mr-2"></i>Your own branded domain</li>
+                                <li><i class="fas fa-check text-green-400 mr-2"></i>Custom logo and colors</li>
+                                <li><i class="fas fa-check text-green-400 mr-2"></i>70% revenue share</li>
+                                <li><i class="fas fa-check text-green-400 mr-2"></i>Dedicated support</li>
+                                <li><i class="fas fa-check text-green-400 mr-2"></i>Starting from RM500/month</li>
+                            </ul>
+                            <button onclick="applyAsPartner()" class="mt-6 gradient-bg px-8 py-3 rounded-lg font-semibold transition">
+                                Apply as Partner
+                            </button>
+                        </div>
+                        <div class="bg-gray-700/50 rounded-xl p-6">
+                            <h3 class="font-bold mb-4">Program Details</h3>
+                            <div class="space-y-4">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Setup Fee</span>
+                                    <span class="font-semibold">RM1,000</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Monthly Fee</span>
+                                    <span class="font-semibold">RM500</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Revenue Share</span>
+                                    <span class="font-semibold text-green-400">70%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Min. Commitment</span>
+                                    <span class="font-semibold">12 months</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const tabId = link.getAttribute('data-tab');
+                showTab(tabId);
+                
+                // Update active state
+                document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // User dropdown
+        document.getElementById('user-menu-btn').addEventListener('click', () => {
+            document.getElementById('user-dropdown').classList.toggle('hidden');
+        });
+
+        // Free Skills Data
+        const freeSkills = [
+            { id: 'news_briefing', name: 'News Briefing', icon: '📰', desc: 'Daily 9AM news summary in Chinese' },
+            { id: 'market_monitor', name: 'Market Monitor', icon: '📈', desc: 'Track BTC, ETH, Gold, WTI with 3% alerts' },
+            { id: 'cs_bot', name: 'Basic CS Bot', icon: '💬', desc: 'Auto-reply for common questions' },
+            { id: 'file_organizer', name: 'File Organizer', icon: '📁', desc: 'Auto-sort downloads and documents' },
+            { id: 'reminder_bot', name: 'Reminder Bot', icon: '⏰', desc: 'Smart reminders via WhatsApp' },
+            { id: 'calculator', name: 'Smart Calculator', icon: '🧮', desc: 'Natural language calculations' }
+        ];
+
+        // Render free skills
+        function renderFreeSkills() {
+            const container = document.getElementById('free-skills-list');
+            container.innerHTML = freeSkills.map(skill => `
+                <div class="skill-card bg-gray-800 rounded-xl p-4 border border-gray-700">
+                    <div class="flex items-start">
+                        <div class="text-3xl mr-3">${skill.icon}</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">${skill.name}</h3>
+                            <p class="text-sm text-gray-400 mt-1">${skill.desc}</p>
+                            <span class="inline-block mt-2 bg-green-600/20 text-green-400 text-xs px-2 py-1 rounded">FREE</span>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <button class="text-indigo-400 hover:text-indigo-300"><i class="fas fa-play"></i></button>
+                            <button class="text-gray-400 hover:text-white"><i class="fas fa-cog"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Copy referral link
+        function copyReferralLink() {
+            const link = document.getElementById('referral-link');
+            link.select();
+            document.execCommand('copy');
+            alert('Referral link copied!');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFreeSkills();
+        });
+    </script>
+</body>
+</html>
