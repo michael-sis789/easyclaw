@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyClaw - Malaysian SME Automation | RM50 Lifetime</title>
+    <meta name="description" content="One-click AI automation for Malaysian SMEs. WhatsApp, Telegram, Email automation. Only RM50 lifetime setup.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-gray-900/95 backdrop-blur-sm border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold gradient-text">🦀 EasyClaw</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#features" class="text-gray-300 hover:text-white transition">Features</a>
+                    <a href="#pricing" class="text-gray-300 hover:text-white transition">Pricing</a>
+                    <a href="#install" class="text-gray-300 hover:text-white transition">Install</a>
+                    <a href="#faq" class="text-gray-300 hover:text-white transition">FAQ</a>
+                </div>
+                <a href="#install" class="bg-indigo-600 hover:bg-indigo-700 px-6 py-2 rounded-lg font-semibold transition glow">
+                    Get Started - RM50
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6">
+                <span class="gradient-text">AI Automation</span><br>
+                <span class="text-white">for Malaysian SMEs</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-400 mb-8 max-w-3xl mx-auto">
+                One-click setup. WhatsApp, Telegram, Email automation.
+                <span class="text-indigo-400 font-bold">No coding required.</span>
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="#install" class="bg-indigo-600 hover:bg-indigo-700 px-8 py-4 rounded-xl font-bold text-lg transition glow">
+                    🚀 Setup Now - RM50 Lifetime
+                </a>
+                <span class="text-gray-500">or</span>
+                <button onclick="showVideo()" class="border-2 border-gray-700 hover:border-indigo-500 px-8 py-4 rounded-xl font-semibold transition">
+                    ▶ Watch Demo
+                </button>
+            </div>
+            <p class="mt-6 text-sm text-gray-500">
+                ✅ Works on Mac mini, MacBook, iMac | ⚡ Setup in 5 minutes
+            </p>
+        </div>
+    </section>
+
+    <!-- Why RM50 Section -->
+    <section id="pricing" class="py-20 bg-gray-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-16">
+                Why <span class="text-indigo-400">RM50</span>?
+            </h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Comparison Card -->
+                <div class="bg-gray-800 rounded-2xl p-8 border border-gray-700">
+                    <h3 class="text-2xl font-bold text-indigo-400 mb-6">🏆 EasyClaw (RM50)</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-center"><span class="text-green-400 mr-3">✓</span> One-click automated setup</li>
+                        <li class="flex items-center"><span class="text-green-400 mr-3">✓</span> Use your own Kimi/OpenAI key</li>
+                        <li class="flex items-center"><span class="text-green-400 mr-3">✓</span> Self-hosted (your Mac/PC)</li>
+                        <li class="flex items-center"><span class="text-green-400 mr-3">✓</span> AI-powered documentation</li>
+                        <li class="flex items-center"><span class="text-green-400 mr-3">✓</span> Community support</li>
+                        <li class="flex items-center"><span class="text-green-400 mr-3">✓</span> Lifetime access</li>
+                    </ul>
+                    <div class="mt-8 text-3xl font-bold text-white">RM50</div>
+                    <div class="text-gray-500">One-time setup</div>
+                </div>
+
+                <!-- Competitor Card -->
+                <div class="bg-gray-800/50 rounded-2xl p-8 border border-gray-700">
+                    <h3 class="text-2xl font-bold text-gray-400 mb-6">🏢 AI Agencies (RM5,000+)</h3>
+                    <ul class="space-y-4 text-gray-400">
+                        <li class="flex items-center"><span class="text-red-400 mr-3">✗</span> Manual consulting setup</li>
+                        <li class="flex items-center"><span class="text-red-400 mr-3">✗</span> Locked to their API</li>
+                        <li class="flex items-center"><span class="text-red-400 mr-3">✗</span> Managed cloud hosting</li>
+                        <li class="flex items-center"><span class="text-red-400 mr-3">✗</span> 1-on-1 human support</li>
+                        <li class="flex items-center"><span class="text-red-400 mr-3">✗</span> Monthly retainers</li>
+                        <li class="flex items-center"><span class="text-red-400 mr-3">✗</span> Contract lock-in</li>
+                    </ul>
+                    <div class="mt-8 text-3xl font-bold text-gray-400">RM5,000+</div>
+                    <div class="text-gray-600">Plus monthly fees</div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center">
+                <p class="text-xl text-gray-400">
+                    Same AI power. <span class="text-indigo-400 font-bold">100x cheaper.</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-4">
+                One-Click <span class="gradient-text">Solution</span>
+            </h2>
+            <p class="text-gray-400 text-center mb-16 max-w-2xl mx-auto">
+                Everything you need to automate your business communications
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="feature-card bg-gray-800 rounded-2xl p-8 border border-gray-700 transition duration-300">
+                    <div class="text-4xl mb-4">💬</div>
+                    <h3 class="text-xl font-bold mb-4">WhatsApp Automation</h3>
+                    <p class="text-gray-400">
+                        Auto-reply to customer messages. Send notifications. 
+                        Manage multiple business accounts.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card bg-gray-800 rounded-2xl p-8 border border-gray-700 transition duration-300">
+                    <div class="text-4xl mb-4">📱</div>
+                    <h3 class="text-xl font-bold mb-4">Telegram Bot</h3>
+                    <p class="text-gray-400">
+                        Custom Telegram bots for your business. 
+                        Auto-respond to commands and queries.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card bg-gray-800 rounded-2xl p-8 border border-gray-700 transition duration-300">
+                    <div class="text-4xl mb-4">📧</div>
+                    <h3 class="text-xl font-bold mb-4">Email Automation</h3>
+                    <p class="text-gray-400">
+                        Smart email replies. Draft generation. 
+                        Follow-up scheduling.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card bg-gray-800 rounded-2xl p-8 border border-gray-700 transition duration-300">
+                    <div class="text-4xl mb-4">🤖</div>
+                    <h3 class="text-xl font-bold mb-4">Kimi API Integration</h3>
+                    <p class="text-gray-400">
+                        Powered by Kimi K2.5. Best-in-class Chinese language support. 
+                        Use your own API key.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card bg-gray-800 rounded-2xl p-8 border border-gray-700 transition duration-300">
+                    <div class="text-4xl mb-4">📄</div>
+                    <h3 class="text-xl font-bold mb-4">Document Processing</h3>
+                    <p class="text-gray-400">
+                        Auto-read PDFs, Excel files. Extract data. 
+                        Generate reports from documents.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card bg-gray-800 rounded-2xl p-8 border border-gray-700 transition duration-300">
+                    <div class="text-4xl mb-4">🌐</div>
+                    <h3 class="text-xl font-bold mb-4">Multi-Language</h3>
+                    <p class="text-gray-400">
+                        Support for Bahasa Malaysia, English, 中文.
+                        Auto-detect and respond in customer's language.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Function: CS Bot -->
+    <section class="py-20 bg-indigo-900/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-gray-800 rounded-3xl p-8 md:p-12 border border-indigo-500/30">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-bold mb-6">
+                            🎯 <span class="gradient-text">Special Feature:</span><br>
+                            AI Customer Service Bot
+                        </h2>
+                        <p class="text-gray-400 mb-6 text-lg">
+                            Upload your FAQ PDF. Our bot learns your business and 
+                            automatically answers customer questions 24/7.
+                        </p>
+                        <ul class="space-y-3 text-gray-300">
+                            <li class="flex items-center">
+                                <span class="text-indigo-400 mr-3">⚡</span>
+                                Reads faq.pdf automatically
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-indigo-400 mr-3">⚡</span>
+                                Answers on WhatsApp/Telegram
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-indigo-400 mr-3">⚡</span>
+                                Escalates to email if unsure
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-900 rounded-2xl p-6 border border-gray-700">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center mr-3">👤</div>
+                            <div>
+                                <div class="font-semibold">Customer</div>
+                                <div class="text-sm text-gray-500">WhatsApp</div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-800 rounded-lg p-3 mb-4 text-sm">
+                            "What are your business hours?"
+                        </div>
+                        <div class="flex items-center mb-4 justify-end">
+                            <div class="text-right mr-3">
+                                <div class="font-semibold">EasyClaw Bot</div>
+                                <div class="text-sm text-gray-500">AI Assistant</div>
+                            </div>
+                            <div class="w-10 h-10 bg-indigo-500 rounded-full flex items-center justify-center">🤖</div>
+                        </div>
+                        <div class="bg-indigo-600 rounded-lg p-3 text-sm ml-auto max-w-xs">
+                            "We're open Monday-Friday 9AM-6PM, Saturday 10AM-4PM. Closed on Sundays and public holidays! 🕘"
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Install Section -->
+    <section id="install" class="py-20 bg-gray-800/50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl font-bold mb-8">
+                🚀 <span class="gradient-text">One-Click Setup</span>
+            </h2>
+            
+            <div class="bg-gray-900 rounded-2xl p-8 border border-gray-700 mb-8">
+                <p class="text-gray-400 mb-4">Copy and paste this command in your Terminal:</p>
+                <div class="bg-black rounded-lg p-4 font-mono text-sm text-left overflow-x-auto">
+                    <code class="text-green-400">curl -sL easyclaw.it.com/setup | bash</code>
+                </div>
+                <button onclick="copyCommand()" class="mt-4 bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm transition">
+                    📋 Copy Command
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 text-left">
+                <div class="flex items-start">
+                    <div class="text-2xl mr-4">1️⃣</div>
+                    <div>
+                        <h4 class="font-bold mb-2">Run Installer</h4>
+                        <p class="text-gray-400 text-sm">Copy command and paste in Terminal. Takes 5 minutes.</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="text-2xl mr-4">2️⃣</div>
+                    <div>
+                        <h4 class="font-bold mb-2">Grant Permissions</h4>
+                        <p class="text-gray-400 text-sm">Allow Full Disk Access and Accessibility in System Settings.</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="text-2xl mr-4">3️⃣</div>
+                    <div>
+                        <h4 class="font-bold mb-2">Configure API</h4>
+                        <p class="text-gray-400 text-sm">Add your Kimi/OpenAI API key. Start automating!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12">
+                <a href="#" class="inline-block bg-indigo-600 hover:bg-indigo-700 px-8 py-4 rounded-xl font-bold text-lg transition glow">
+                    💳 Pay RM50 - Get Access
+                </a>
+                <p class="mt-4 text-sm text-gray-500">
+                    Secure payment via Stripe or ToyyibPay. Instant access.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-12">
+                Frequently Asked <span class="gradient-text">Questions</span>
+            </h2>
+
+            <div class="space-y-6">
+                <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <h3 class="font-bold text-lg mb-2">What is EasyClaw?</h3>
+                    <p class="text-gray-400">
+                        EasyClaw is a one-click automation suite for Malaysian SMEs. 
+                        It sets up AI-powered WhatsApp, Telegram, and Email automation on your Mac.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <h3 class="font-bold text-lg mb-2">Do I need technical knowledge?</h3>
+                    <p class="text-gray-400">
+                        No! If you can copy-paste a command into Terminal, you can use EasyClaw. 
+                        Everything is automated.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <h3 class="font-bold text-lg mb-2">What do I need to run it?</h3>
+                    <p class="text-gray-400">
+                        A Mac (Mac mini, MacBook, iMac) running macOS 12+ and an internet connection. 
+                        You'll also need your own Kimi or OpenAI API key.
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <h3 class="font-bold text-lg mb-2">Is RM50 a subscription?</h3>
+                    <p class="text-gray-400">
+                        No! RM50 is a one-time lifetime setup fee. 
+                        You own the software forever. Only pay for your API usage (usually RM20-50/month).
+                    </p>
+                </div>
+
+                <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <h3 class="font-bold text-lg mb-2">Can I get a refund?</h3>
+                    <p class="text-gray-400">
+                        Due to the digital nature of the product, we don't offer refunds. 
+                        But we're here to help if you face any issues!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <span class="text-2xl font-bold gradient-text">🦀 EasyClaw</span>
+                    <p class="mt-4 text-gray-400 text-sm">
+                        Malaysian SME Automation Suite.<br>
+                        One-click setup. Lifetime access.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#features" class="hover:text-white transition">Features</a></li>
+                        <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
+                        <li><a href="#install" class="hover:text-white transition">Install</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#faq" class="hover:text-white transition">FAQ</a></li>
+                        <li><a href="mailto:support@easyclaw.it.com" class="hover:text-white transition">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition">Community</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>© 2026 EasyClaw. Made with ❤️ for Malaysian SMEs.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Inline backup for critical functions
+        function copyCommand() {
+            const command = 'curl -fsSL easyclaw.it.com/install.sh | bash';
+            navigator.clipboard.writeText(command).then(() => {
+                const btn = document.getElementById('copyBtn') || event.target;
+                const original = btn.innerHTML;
+                btn.innerHTML = '<span class="text-green-400">✓ Copied!</span>';
+                setTimeout(() => btn.innerHTML = original, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

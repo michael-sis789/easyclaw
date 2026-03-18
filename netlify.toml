@@ -1,0 +1,26 @@
+[build]
+  publish = "."
+  command = "echo 'Static site - no build needed'"
+
+[[redirects]]
+  from = "/install"
+  to = "/install.sh"
+  status = 200
+
+[[redirects]]
+  from = "/install.sh"
+  to = "/install.sh"
+  status = 200
+
+[[headers]]
+  for = "/*.sh"
+  [headers.values]
+    Content-Type = "text/plain"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
