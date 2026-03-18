@@ -1,0 +1,145 @@
+name: daily-restaurant-ops
+version: "1.0"
+industry: restaurant
+description: "Daily restaurant operations including reservations, reviews, and inventory alerts"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "0 8 * * *"  # Daily 8AM
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs: []
+
+outputs:
+  - reservations_summary
+  - review_responses
+  - inventory_alerts
+
+steps:
+  1_check_reservations:
+    name: "Check Today's Reservations"
+    skill: reservation-bot
+    action: get_today_bookings
+    output: reservations
+    
+  2_send_confirmation_reminders:
+    name: "Send Confirmation Reminders"
+    action: for_each
+    items: "{{steps.1_check_reservations.output}}"
+    condition: "status == 'confirmed'"
+    steps:
+      - action: notification
+        type: whatsapp
+        to: "{{item.customer_phone}}"
+        message: |
+          Hi {{item.customer_name}},
+          
+          Reminder: You have a reservation today at {{item.time}} for {{item.party_size}} guests.
+          
+          {{config.restaurant.name}}
+          {{config.restaurant.address}}
+          
+          See you soon!
+    output: reminders_sent
+    
+  3_check_waitlist:
+    name: "Process Waitlist"
+    skill: reservation-bot
+    action: check_cancellations
+    output: available_slots
+    
+  4_notify_waitlist:
+    name: "Notify Waitlisted Guests"
+    action: for_each
+    items: "{{steps.3_check_waitlist.output}}"
+    steps:
+      - action: notification
+        type: whatsapp
+        to: "{{item.customer_phone}}"
+        message: |
+          Good news {{item.customer_name}}!
+          
+          A table just opened up for {{item.preferred_time}}.
+          
+          Reply YES to confirm within 10 minutes.
+    output: waitlist_notifications
+    
+  5_monitor_reviews:
+    name: "Check New Reviews"
+    skill: review-monitor
+    action: fetch_new
+    platforms:
+      - google
+      - tripadvisor
+      - foodpanda
+      - grabfood
+    output: new_reviews
+    
+  6_auto_respond_reviews:
+    name: "Auto-Respond to Reviews"
+    skill: review-monitor
+    action: auto_respond
+    input: "{{steps.5_monitor_reviews.output}}"
+    templates:
+      positive: "Thank you for your kind words! We look forward to serving you again."
+      neutral: "Thank you for your feedback. We're always working to improve."
+      negative: "We sincerely apologize for your experience. Please contact us directly so we can make this right."
+    output: review_responses
+    
+  7_check_inventory:
+    name: "Check Low Inventory"
+    skill: inventory-tracker
+    action: check_levels
+    threshold: 20  # Alert when below 20%
+    output: low_stock_items
+    
+  8_notify_low_stock:
+    name: "Send Inventory Alerts"
+    action: conditional
+    condition: "{{steps.7_check_inventory.output | length > 0}}"
+    then:
+      - action: notification
+        type: whatsapp
+        to: "{{config.manager_phone}}"
+        message: |
+          📦 Low Inventory Alert
+          
+          Items running low:
+          {{#each steps.7_check_inventory.output}}
+          - {{name}}: {{current_stock}}/{{max_stock}}
+          {{/each}}
+          
+          Please reorder soon.
+    output: inventory_alerts
+    
+  9_daily_summary:
+    name: "Send Daily Summary"
+    action: notification
+    type: email
+    to: "{{config.user.email}}"
+    subject: "Daily Restaurant Summary - {{today}}"
+    body: |
+      📊 {{config.restaurant.name}} - Daily Summary
+      
+      📅 Date: {{today}}
+      
+      🪑 Reservations: {{steps.1_check_reservations.output | length}}
+      ⏰ Confirmation reminders: {{steps.2_send_confirmation_reminders.output | length}}
+      📋 Waitlist notifications: {{steps.4_notify_waitlist.output | length}}
+      
+      ⭐ New reviews: {{steps.5_monitor_reviews.output | length}}
+      💬 Auto-responses: {{steps.6_auto_respond_reviews.output | length}}
+      
+      📦 Low stock items: {{steps.7_check_inventory.output | length}}
+      
+      {{#if steps.7_check_inventory.output}}
+      ⚠️ Please check inventory and reorder:
+      {{#each steps.7_check_inventory.output}}
+      - {{name}}
+      {{/each}}
+      {{/if}}
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Restaurant ops error: {{error.message}}"

@@ -1,0 +1,149 @@
+name: recruitment-pipeline
+version: "1.0"
+industry: hr_manager
+description: "End-to-end recruitment automation from screening to onboarding"
+author: "EasyClaw"
+trigger: manual
+
+inputs:
+  - name: job_posting
+    type: object
+    required: true
+    description: "Job details (title, requirements, salary)"
+
+outputs:
+  - shortlisted_candidates
+  - interviews_scheduled
+  - onboarding_started
+
+steps:
+  1_post_job:
+    name: "Post Job to Multiple Platforms"
+    skill: job-board-integration
+    action: post_job
+    input: "{{inputs.job_posting}}"
+    platforms:
+      - jobstreet
+      - linkedin
+      - indeed
+    output: job_urls
+    
+  2_collect_applications:
+    name: "Collect New Applications"
+    skill: resume-screener
+    action: fetch_applications
+    job_id: "{{job_urls}}"
+    output: applications
+    
+  3_screen_resumes:
+    name: "AI Resume Screening"
+    skill: resume-screener
+    action: rank_candidates
+    input: "{{steps.2_collect_applications.output}}"
+    criteria:
+      - required_skills
+      - experience_years
+      - education_level
+    threshold: 70  # Minimum score
+    output: ranked_candidates
+    
+  4_shortlist_candidates:
+    name: "Create Shortlist"
+    action: filter
+    input: "{{steps.3_screen_resumes.output}}"
+    condition: "score >= 70"
+    limit: 10
+    output: shortlisted
+    
+  5_send_screening_invites:
+    name: "Send Screening Interviews"
+    skill: interview-bot
+    action: send_screening
+    for: each
+    in: "{{steps.4_shortlist_candidates.output}}"
+    params:
+      type: video_interview
+      questions: 5
+      time_limit: 20_minutes
+    output: screening_invites
+    
+  6_review_screenings:
+    name: "Review Completed Screenings"
+    skill: interview-bot
+    action: analyze_responses
+    output: screening_results
+    
+  7_schedule_interviews:
+    name: "Schedule Final Interviews"
+    skill: interview-bot
+    action: schedule_interviews
+    candidates: "{{steps.6_review_screenings.output | filter(passed=true)}}"
+    interviewer_calendar: "{{config.user.calendar}}"
+    output: interview_schedule
+    
+  8_send_offers:
+    name: "Send Offer Letters"
+    action: conditional
+    condition: "{{interview_results.selected}}"
+    then:
+      - skill: doc-automation
+        action: generate_offer_letter
+        template: standard_offer
+        data: "{{candidate_details}}"
+        output: offer_letter
+        
+      - action: email
+        to: "{{candidate.email}}"
+        subject: "Job Offer - {{inputs.job_posting.title}}"
+        attachment: "{{offer_letter}}"
+    output: offers_sent
+    
+  9_start_onboarding:
+    name: "Initiate Onboarding"
+    skill: onboarding-auto
+    action: start_process
+    for: each
+    in: "{{steps.8_send_offers.output | filter(accepted=true)}}"
+    steps:
+      - send_welcome_email
+      - create_accounts
+      - schedule_orientation
+      - send_documentation
+    output: onboarding_started
+    
+  10_recruitment_report:
+    name: "Generate Recruitment Report"
+    skill: report-gen
+    action: create_report
+    data:
+      job: "{{inputs.job_posting.title}}"
+      applications: "{{steps.2_collect_applications.output | length}}"
+      screened: "{{steps.4_shortlist_candidates.output | length}}"
+      interviewed: "{{steps.7_schedule_interviews.output | length}}"
+      offers: "{{steps.8_send_offers.output | length}}"
+      hired: "{{steps.9_start_onboarding.output | length}}"
+    output: recruitment_report
+    
+  11_notify_hr:
+    name: "Send Summary to HR"
+    action: notification
+    type: email
+    to: "{{config.user.email}}"
+    subject: "Recruitment Complete - {{inputs.job_posting.title}}"
+    body: |
+      Recruitment pipeline completed!
+      
+      Position: {{inputs.job_posting.title}}
+      Applications received: {{steps.2_collect_applications.output | length}}
+      Shortlisted: {{steps.4_shortlist_candidates.output | length}}
+      Interviews: {{steps.7_schedule_interviews.output | length}}
+      Offers sent: {{steps.8_send_offers.output | length}}
+      Hired: {{steps.9_start_onboarding.output | length}}
+      
+      Report attached.
+    attachment: "{{steps.10_recruitment_report.output}}"
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Recruitment pipeline error: {{error.message}}"

@@ -1,0 +1,198 @@
+name: podcast-production-pipeline
+version: "1.0"
+industry: podcaster
+description: "Complete podcast production from recording to distribution"
+author: "EasyClaw"
+trigger: manual
+
+inputs:
+  - name: episode_title
+    type: string
+    required: true
+  - name: audio_file
+    type: file
+    required: true
+  - name: show_notes_points
+    type: array
+    description: "Key points covered in episode"
+
+outputs:
+  - episode_published
+  - show_notes
+  - distribution_links
+
+steps:
+  1_transcribe_audio:
+    name: "Transcribe Episode"
+    skill: transcription-auto
+    action: transcribe
+    input: "{{inputs.audio_file}}"
+    language: "{{config.language}}"
+    output: transcript
+    
+  2_generate_show_notes:
+    name: "Generate Show Notes"
+    skill: show-notes-gen
+    action: create
+    input:
+      transcript: "{{steps.1_transcribe_audio.output}}"
+      title: "{{inputs.episode_title}}"
+      key_points: "{{inputs.show_notes_points}}"
+    output:
+      summary: episode_summary
+      timestamps: key_moments
+      links: resources
+      tags: episode_tags
+      
+  3_create_thumbnail:
+    name: "Generate Episode Cover"
+    skill: thumbnail-gen
+    action: create_podcast_cover
+    episode_number: "{{config.next_episode_number}}"
+    title: "{{inputs.episode_title}}"
+    output: cover_art
+    
+  4_audio_enhancement:
+    name: "Enhance Audio Quality"
+    skill: audio-editor
+    action: auto_enhance
+    input: "{{inputs.audio_file}}"
+    enhancements:
+      - noise_reduction
+      - volume_normalization
+      - intro_outro_addition
+    output: final_audio
+    
+  5_extract_clips:
+    name: "Create Social Media Clips"
+    skill: audio-editor
+    action: extract_highlights
+    input: "{{inputs.audio_file}}"
+    transcript: "{{steps.1_transcribe_audio.output}}"
+    clip_count: 3
+    max_duration: 60  # seconds
+    output: highlight_clips
+    
+  6_upload_to_hosting:
+    name: "Upload to Podcast Hosting"
+    skill: distribution-bot
+    action: upload
+    audio: "{{steps.4_audio_enhancement.output}}"
+    metadata:
+      title: "{{inputs.episode_title}}"
+      description: "{{steps.2_generate_show_notes.output.summary}}"
+      cover: "{{steps.3_create_thumbnail.output}}"
+      tags: "{{steps.2_generate_show_notes.output.tags}}"
+    output: hosting_url
+    
+  7_distribute_to_platforms:
+    name: "Distribute to All Platforms"
+    skill: distribution-bot
+    action: distribute
+    episode_url: "{{steps.6_upload_to_hosting.output}}"
+    platforms:
+      - spotify
+      - apple_podcasts
+      - google_podcasts
+      - youtube_music
+      - amazon_music
+    output: platform_links
+    
+  8_create_blog_post:
+    name: "Generate Blog Post from Episode"
+    skill: content-gen
+    action: create_from_transcript
+    input:
+      transcript: "{{steps.1_transcribe_audio.output}}"
+      title: "{{inputs.episode_title}}"
+      summary: "{{steps.2_generate_show_notes.output.summary}}"
+    output: blog_post
+    
+  9_post_to_website:
+    name: "Publish Blog Post"
+    skill: content-gen
+    action: publish_to_blog
+    content: "{{steps.8_create_blog_post.output}}"
+    output: blog_url
+    
+  10_create_social_content:
+    name: "Create Social Media Posts"
+    skill: content-gen
+    action: create_episode_posts
+    episode:
+      title: "{{inputs.episode_title}}"
+      link: "{{steps.6_upload_to_hosting.output}}"
+      clips: "{{steps.5_extract_clips.output}}"
+    platforms:
+      - twitter
+      - facebook
+      - instagram
+      - linkedin
+    output: social_posts
+    
+  11_schedule_social_posts:
+    name: "Schedule Social Posts"
+    skill: social-automation
+    action: schedule_series
+    posts: "{{steps.10_create_social_content.output}}"
+    schedule:
+      - now  # Announcement
+      - +1_day  # Quote card
+      - +3_days  # Highlight clip
+      - +7_days  # Blog post reminder
+    output: scheduled_posts
+    
+  12_send_email_newsletter:
+    name: "Send to Email List"
+    action: email
+    to: "{{config.mailing_list}}"
+    subject: "🎙️ New Episode: {{inputs.episode_title}}"
+    body: |
+      Hey listeners!
+      
+      New episode is live! 🎉
+      
+      🎙️ {{inputs.episode_title}}
+      
+      {{steps.2_generate_show_notes.output.summary}}
+      
+      🎧 Listen now: {{steps.6_upload_to_hosting.output}}
+      
+      📝 Show notes: {{steps.9_post_to_website.output}}
+      
+      Key moments:
+      {{#each steps.2_generate_show_notes.output.timestamps}}
+      - {{time}}: {{topic}}
+      {{/each}}
+      
+      Enjoy!
+      {{config.user.name}}
+    
+  13_notify_completion:
+    name: "Episode Complete!"
+    action: notification
+    type: whatsapp
+    message: |
+      🎉 Episode published successfully!
+      
+      Title: {{inputs.episode_title}}
+      
+      ✅ Transcribed
+      ✅ Show notes generated
+      ✅ Audio enhanced
+      ✅ Distributed to all platforms
+      ✅ Blog post published
+      ✅ Social posts scheduled
+      ✅ Newsletter sent
+      
+      Links:
+      {{#each steps.7_distribute_to_platforms.output}}
+      - {{platform}}: {{url}}
+      {{/each}}
+      
+      Great work! 🎙️
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Podcast production error: {{error.message}}"

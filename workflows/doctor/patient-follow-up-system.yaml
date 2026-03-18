@@ -1,0 +1,99 @@
+name: patient-follow-up-system
+version: "1.0"
+industry: doctor
+description: "Automated patient follow-up and appointment reminders"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "0 9 * * *"  # Daily 9AM
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs: []
+
+outputs:
+  - reminders_sent
+  - follow_ups_scheduled
+
+steps:
+  1_check_appointments:
+    name: "Check Today's Appointments"
+    skill: patient-manager
+    action: get_today_appointments
+    output: today_appointments
+    
+  2_check_follow_ups:
+    name: "Check Pending Follow-ups"
+    skill: patient-manager
+    action: get_follow_up_due
+    params:
+      days_after_visit: [3, 7, 14, 30]
+    output: follow_up_list
+    
+  3_send_appointment_reminders:
+    name: "Send Appointment Reminders"
+    action: for_each
+    items: "{{steps.1_check_appointments.output}}"
+    steps:
+      - action: notification
+        type: whatsapp
+        to: "{{item.patient_phone}}"
+        message: |
+          Hi {{item.patient_name}},
+          
+          Reminder: You have an appointment today at {{item.time}}.
+          
+          Dr. {{config.user.name}}
+          {{config.clinic.name}}
+    output: reminders_sent
+    
+  4_send_follow_up_messages:
+    name: "Send Follow-up Messages"
+    action: for_each
+    items: "{{steps.2_check_follow_ups.output}}"
+    steps:
+      - skill: patient-manager
+        action: get_visit_summary
+        patient_id: "{{item.patient_id}}"
+        output: visit_summary
+        
+      - action: notification
+        type: whatsapp
+        to: "{{item.patient_phone}}"
+        message: |
+          Hi {{item.patient_name}},
+          
+          How are you feeling after your visit on {{item.visit_date}}?
+          
+          {{visit_summary.follow_up_questions}}
+          
+          Please reply:
+          1 - Much better
+          2 - Somewhat better
+          3 - No change
+          4 - Worse
+          
+          If you have any concerns, please call {{config.clinic.phone}}
+    output: follow_ups_scheduled
+    
+  5_compile_report:
+    name: "Daily Summary Report"
+    action: template
+    template: daily_clinic_summary
+    data:
+      date: "{{today}}"
+      appointments: "{{steps.1_check_appointments.output | length}}"
+      reminders_sent: "{{steps.3_send_appointment_reminders.output | length}}"
+      follow_ups: "{{steps.4_send_follow_up_messages.output | length}}"
+    output: daily_report
+    
+  6_send_report:
+    name: "Email Report to Doctor"
+    action: email
+    to: "{{config.user.email}}"
+    subject: "Daily Patient Summary - {{today}}"
+    body: "{{steps.5_compile_report.output}}"
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Patient follow-up system error: {{error.message}}"

@@ -1,0 +1,162 @@
+name: ecommerce-daily-sync
+version: "1.0"
+industry: ecommerce
+description: "Daily e-commerce operations: inventory sync, price monitoring, order processing"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "0 7 * * *"  # Daily 7AM
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs: []
+
+outputs:
+  - inventory_synced
+  - competitor_prices
+  - orders_processed
+
+steps:
+  1_sync_inventory:
+    name: "Sync Inventory Across Platforms"
+    skill: inventory-sync
+    action: sync_all
+    platforms:
+      - shopee
+      - lazada
+      - tiktok_shop
+      - website
+    output:
+      synced: synced_items
+      conflicts: inventory_conflicts
+      
+  2_alert_low_stock:
+    name: "Alert Low Stock Items"
+    action: conditional
+    condition: "{{steps.1_sync_inventory.output.synced | filter(stock_low=true) | length > 0}}"
+    then:
+      - action: notification
+        type: whatsapp
+        message: |
+          ⚠️ Low Stock Alert
+          
+          {{#each steps.1_sync_inventory.output.synced}}
+          {{#if stock_low}}
+          - {{product_name}}: {{stock}} left
+          {{/if}}
+          {{/each}}
+    output: stock_alerts
+    
+  3_monitor_competitor_prices:
+    name: "Check Competitor Prices"
+    skill: price-monitor
+    action: scan_competitors
+    products: top_20_products
+    competitors:
+      - competitor_1
+      - competitor_2
+    output: price_comparison
+    
+  4_suggest_price_adjustments:
+    name: "Suggest Price Changes"
+    skill: price-monitor
+    action: generate_recommendations
+    input: "{{steps.3_monitor_competitor_prices.output}}"
+    rules:
+      - if: "our_price > competitor_price * 1.1"
+        action: suggest_decrease
+      - if: "our_price < competitor_price * 0.9"
+        action: suggest_increase
+    output: price_suggestions
+    
+  5_process_orders:
+    name: "Process New Orders"
+    skill: order-manager
+    action: fetch_new_orders
+    platforms: all
+    output: new_orders
+    
+  6_send_order_confirmations:
+    name: "Send Order Confirmations"
+    action: for_each
+    items: "{{steps.5_process_orders.output}}"
+    steps:
+      - action: notification
+        type: whatsapp
+        to: "{{item.customer_phone}}"
+        message: |
+          Hi {{item.customer_name}},
+          
+          Thank you for your order! 🛍️
+          
+          Order #{{item.order_number}}
+          Items: {{item.items_count}}
+          Total: {{item.total | format_currency}}
+          
+          We'll ship within 24 hours.
+          Track: {{item.tracking_link}}
+          
+          {{config.store.name}}
+    output: confirmations_sent
+    
+  7_update_order_status:
+    name: "Update Shipped Orders"
+    skill: order-manager
+    action: check_shipments
+    output: shipped_orders
+    
+  8_notify_shipped:
+    name: "Notify Customers of Shipment"
+    action: for_each
+    items: "{{steps.7_update_order_status.output}}"
+    steps:
+      - action: notification
+        type: whatsapp
+        to: "{{item.customer_phone}}"
+        message: |
+          🚚 Your order is on the way!
+          
+          Order #{{item.order_number}}
+          Tracking: {{item.tracking_number}}
+          Carrier: {{item.shipping_carrier}}
+          
+          Expected delivery: {{item.estimated_delivery}}
+    output: shipping_notifications
+    
+  9_generate_daily_report:
+    name: "Generate Sales Report"
+    skill: analytics-reporter
+    action: daily_report
+    data:
+      sales: "{{steps.5_process_orders.output}}"
+      inventory: "{{steps.1_sync_inventory.output}}"
+      prices: "{{steps.3_monitor_competitor_prices.output}}"
+    output: daily_report
+    
+  10_send_report:
+    name: "Email Daily Report"
+    action: email
+    to: "{{config.user.email}}"
+    subject: "E-commerce Daily Report - {{today}}"
+    body: |
+      📊 Daily E-commerce Summary
+      
+      Sales:
+      - Orders: {{steps.5_process_orders.output | length}}
+      - Revenue: {{steps.5_process_orders.output | sum(attribute='total') | format_currency}}
+      
+      Inventory:
+      - Synced: {{steps.1_sync_inventory.output.synced | length}}
+      - Conflicts: {{steps.1_sync_inventory.output.conflicts | length}}
+      - Low stock: {{steps.1_sync_inventory.output.synced | filter(stock_low=true) | length}}
+      
+      Competitor Prices:
+      - Products monitored: 20
+      - Price change suggestions: {{steps.4_suggest_price_adjustments.output | length}}
+      
+      Full report attached.
+    attachment: "{{steps.9_generate_daily_report.output}}"
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ E-commerce sync error: {{error.message}}"

@@ -1,0 +1,168 @@
+name: event-planning-coordinator
+version: "1.0"
+industry: event_planner
+description: "Complete event planning coordination from vendor management to guest tracking"
+author: "EasyClaw"
+trigger: manual
+
+inputs:
+  - name: event_details
+    type: object
+    required: true
+    description: "Event information (date, venue, type, budget)"
+
+outputs:
+  - vendors_coordinated
+  - guests_managed
+  - timeline_executed
+
+steps:
+  1_create_event_timeline:
+    name: "Create Event Timeline"
+    skill: timeline-bot
+    action: generate_timeline
+    input:
+      event_date: "{{inputs.event_details.date}}"
+      event_type: "{{inputs.event_details.type}}"
+    milestones:
+      - 3_months: venue_booking
+      - 2_months: vendor_selection
+      - 1_month: guest_invitations
+      - 2_weeks: final_confirmation
+      - 1_week: setup_preparation
+    output: event_timeline
+    
+  2_manage_vendors:
+    name: "Coordinate Vendors"
+    skill: vendor-coordinator
+    action: setup_vendors
+    vendors:
+      - type: catering
+        budget: "{{inputs.event_details.budget.catering}}"
+      - type: decoration
+        budget: "{{inputs.event_details.budget.decoration}}"
+      - type: photography
+        budget: "{{inputs.event_details.budget.photography}}"
+      - type: entertainment
+        budget: "{{inputs.event_details.budget.entertainment}}"
+    output: vendor_quotes
+    
+  3_send_vendor_reminders:
+    name: "Send Vendor Reminders"
+    skill: vendor-coordinator
+    action: schedule_reminders
+    based_on: "{{steps.1_create_event_timeline.output}}"
+    output: vendor_reminders
+    
+  4_manage_guest_list:
+    name: "Guest List Management"
+    skill: guest-manager
+    action: setup_list
+    input:
+      expected_guests: "{{inputs.event_details.expected_guests}}"
+      rsvp_deadline: "{{inputs.event_details.rsvp_deadline}}"
+    output: guest_database
+    
+  5_send_invitations:
+    name: "Send Invitations"
+    skill: guest-manager
+    action: send_invitations
+    template: formal_invitation
+    via:
+      - email
+      - whatsapp
+    output: invitations_sent
+    
+  6_track_rsvps:
+    name: "Track RSVPs"
+    skill: guest-manager
+    action: track_responses
+    input: "{{steps.5_send_invitations.output}}"
+    output:
+      attending: confirmed_guests
+      not_attending: declined
+      pending: no_response
+      
+  7_send_reminders:
+    name: "Send Event Reminders"
+    action: schedule_multiple
+    reminders:
+      - timing: 1_week_before
+        message: "Event next week reminder"
+      - timing: 2_days_before
+        message: "Event in 2 days reminder"
+      - timing: day_before
+        message: "Event tomorrow reminder"
+    output: reminders_scheduled
+    
+  8_create_seating_chart:
+    name: "Generate Seating Chart"
+    skill: guest-manager
+    action: optimize_seating
+    guests: "{{steps.6_track_rsvps.output.attending}}"
+    constraints:
+      - vip_tables
+      - family_groups
+      - dietary_restrictions
+    output: seating_chart
+    
+  9_final_confirmation:
+    name: "Final Confirmation Day"
+    trigger: 1_day_before_event
+    action: sequence
+    steps:
+      - skill: vendor-coordinator
+        action: confirm_all
+        
+      - skill: guest-manager
+        action: final_headcount
+        
+      - skill: timeline-bot
+        action: day_of_schedule
+        output: day_schedule
+        
+  10_event_day_coordination:
+    name: "Event Day Coordination"
+    skill: timeline-bot
+    action: execute_schedule
+    schedule: "{{steps.9_final_confirmation.day_schedule}}"
+    alerts:
+      - 30_minutes_before_each_item
+    output: timeline_executed
+    
+  11_post_event:
+    name: "Post-Event Follow-up"
+    trigger: 1_day_after_event
+    action: sequence
+    steps:
+      - skill: guest-manager
+        action: send_thank_you
+        
+      - skill: vendor-coordinator
+        action: process_payments
+        
+      - skill: report-gen
+        action: event_summary
+        output: event_report
+        
+  12_notify_planner:
+    name: "Event Complete"
+    action: notification
+    type: whatsapp
+    message: |
+      🎉 Event complete!
+      
+      Event: {{inputs.event_details.name}}
+      Date: {{inputs.event_details.date}}
+      
+      Guests: {{steps.6_track_rsvps.output.attending | length}}
+      Timeline: Executed ✅
+      Vendors: All paid ✅
+      
+      Full report: {{steps.11_post_event.event_report}}
+
+on_error:
+  action: notification
+  type: whatsapp
+  priority: high
+  message: "🚨 Event planning alert: {{error.message}}"

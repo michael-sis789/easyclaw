@@ -1,0 +1,147 @@
+name: client-progress-tracking
+version: "1.0"
+industry: fitness_coach
+description: "Track client progress, adjust workout plans, and provide nutrition guidance"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "0 19 * * 0"  # Sunday 7PM weekly
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs: []
+
+outputs:
+  - progress_reports
+  - adjusted_plans
+  - client_messages
+
+steps:
+  1_fetch_client_data:
+    name: "Fetch All Client Data"
+    skill: progress-tracker
+    action: get_weekly_data
+    metrics:
+      - weight
+      - body_fat
+      - workout_completion
+      - calories_logged
+    output: client_data
+    
+  2_analyze_progress:
+    name: "Analyze Each Client's Progress"
+    action: for_each
+    items: "{{steps.1_fetch_client_data.output}}"
+    steps:
+      - skill: progress-tracker
+        action: calculate_progress
+        data: "{{item}}"
+        output:
+          weight_change: weight_delta
+          trend: progress_trend
+          goal_status: on_track
+          
+  3_adjust_workout_plans:
+    name: "Adjust Workout Plans"
+    action: for_each
+    items: "{{steps.2_analyze_progress.output}}"
+    condition: "adjustment_needed == true"
+    steps:
+      - skill: workout-planner
+        action: adjust_plan
+        client: "{{item.client_id}}"
+        based_on: "{{item.progress}}"
+        adjustments:
+          - if: "weight_loss_stalled"
+            action: increase_cardio
+          - if: "strength_improving"
+            action: increase_weights
+          - if: "beginner"
+            action: simplify_exercises
+        output: new_plan
+        
+  4_generate_nutrition_feedback:
+    name: "Provide Nutrition Guidance"
+    skill: nutrition-advisor
+    action: analyze_week
+    input: "{{steps.1_fetch_client_data.output}}"
+    output: nutrition_feedback
+    
+  5_send_progress_reports:
+    name: "Send Weekly Progress Reports"
+    action: for_each
+    items: "{{steps.1_fetch_client_data.output}}"
+    steps:
+      - action: notification
+        type: whatsapp
+        to: "{{item.client_phone}}"
+        message: |
+          💪 Weekly Progress Report - {{item.client_name}}
+          
+          Weight: {{item.current_weight}}kg ({{item.weight_change | sign}}+{{item.weight_change}}kg this week)
+          Workouts completed: {{item.workouts_completed}}/{{item.workouts_planned}}
+          
+          {{#if item.on_track}}
+          🎯 Great job! You're on track to reach your goal!
+          {{else}}
+          📈 Let's adjust your plan to get back on track.
+          {{/if}}
+          
+          Your updated plan is ready in the app.
+          
+          Keep pushing!
+          - Coach {{config.user.name}}
+    output: client_messages
+    
+  6_check_inactive_clients:
+    name: "Identify Inactive Clients"
+    skill: client-comm
+    action: find_inactive
+    threshold_days: 7
+    output: inactive_clients
+    
+  7_send_re_engagement:
+    name: "Send Re-engagement Messages"
+    action: for_each
+    items: "{{steps.6_check_inactive_clients.output}}"
+    steps:
+      - action: notification
+        type: whatsapp
+        to: "{{item.client_phone}}"
+        message: |
+          Hey {{item.client_name}}! 👋
+          
+          We miss you! It's been a while since your last workout.
+          
+          Need help getting back on track? Let's schedule a call.
+          
+          Reply to book a free check-in session.
+          
+          - Coach {{config.user.name}}
+    output: re_engagement_sent
+    
+  8_coach_summary:
+    name: "Send Coach Summary"
+    action: email
+    to: "{{config.user.email}}"
+    subject: "Weekly Client Progress Summary"
+    body: |
+      📊 Weekly Fitness Coaching Summary
+      
+      Total clients: {{steps.1_fetch_client_data.output | length}}
+      
+      Progress this week:
+      - On track: {{steps.2_analyze_progress.output | filter(on_track=true) | length}}
+      - Need adjustment: {{steps.2_analyze_progress.output | filter(on_track=false) | length}}
+      
+      Workout plans adjusted: {{steps.3_adjust_workout_plans.output | length}}
+      Inactive clients: {{steps.6_check_inactive_clients.output | length}}
+      Re-engagement sent: {{steps.7_send_re_engagement.output | length}}
+      
+      Top performer: {{steps.1_fetch_client_data.output | sort(weight_change) | first}}
+      
+      Keep inspiring!
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Progress tracking error: {{error.message}}"

@@ -1,0 +1,136 @@
+name: monthly-tax-preparation
+version: "1.0"
+industry: accountant
+description: "Monthly bookkeeping, reconciliation, and tax preparation"
+author: "EasyClaw"
+trigger:
+  type: cron
+  schedule: "0 10 1 * *"  # 1st of month, 10AM
+  timezone: "Asia/Kuala_Lumpur"
+
+inputs: []
+
+outputs:
+  - reconciliation_report
+  - tax_documents
+  - client_reports
+
+steps:
+  1_fetch_transactions:
+    name: "Fetch Bank Transactions"
+    skill: bank-integration
+    action: fetch_statements
+    params:
+      month: last_month
+      accounts: all
+    output: transactions
+    
+  2_categorize_expenses:
+    name: "Auto-categorize Expenses"
+    skill: expense-tracker
+    action: auto_categorize
+    input: "{{steps.1_fetch_transactions.output}}"
+    categories:
+      - office_supplies
+      - utilities
+      - travel
+      - meals
+      - software
+      - marketing
+    output: categorized_expenses
+    
+  3_reconcile_accounts:
+    name: "Bank Reconciliation"
+    skill: reconciliation-auto
+    action: reconcile
+    input:
+      transactions: "{{steps.1_fetch_transactions.output}}"
+      ledger: "{{accounting_system.ledger}}"
+    output:
+      matched: reconciled_items
+      unmatched: discrepancies
+      
+  4_generate_reports:
+    name: "Generate Financial Reports"
+    skill: report-gen
+    action: create_reports
+    reports:
+      - profit_loss
+      - balance_sheet
+      - cash_flow
+    period: last_month
+    output: financial_reports
+    
+  5_calculate_tax:
+    name: "Calculate Tax Obligations"
+    skill: tax-preparer
+    action: calculate
+    input:
+      revenue: "{{financial_reports.revenue}}"
+      expenses: "{{financial_reports.expenses}}"
+      deductions: "{{categorized_expenses}}"
+    output: tax_calculation
+    
+  6_prepare_lhdn_documents:
+    name: "Prepare LHDN Documents"
+    skill: tax-preparer
+    action: generate_lhdn_forms
+    forms:
+      - cp58
+      - form_e
+      - form_b
+    data: "{{steps.5_calculate_tax.output}}"
+    output: tax_documents
+    
+  7_compile_client_reports:
+    name: "Compile Client Reports"
+    action: for_each_client
+    steps:
+      - skill: report-gen
+        template: monthly_accounting_report
+        data:
+          client: "{{client.name}}"
+          month: "{{last_month}}"
+          pnl: "{{financial_reports.pnl}}"
+          reconciliation: "{{steps.3_reconcile_accounts.output}}"
+          tax_summary: "{{steps.5_calculate_tax.output}}"
+        output: client_report
+        
+      - action: email
+        to: "{{client.email}}"
+        subject: "Monthly Accounting Report - {{last_month}}"
+        body: "Please find your monthly report attached."
+        attachment: "{{client_report}}"
+    output: client_reports
+    
+  8_remind_deadlines:
+    name: "Send Tax Deadline Reminders"
+    skill: reminder-bot
+    action: schedule_reminders
+    deadlines:
+      - date: "{{tax_filing_deadline}}"
+        description: "Tax filing due"
+    output: reminders_set
+    
+  9_accountant_summary:
+    name: "Send Summary to Accountant"
+    action: notification
+    type: email
+    to: "{{config.user.email}}"
+    subject: "Monthly Tax Prep Complete - {{last_month}}"
+    body: |
+      Monthly accounting tasks completed!
+      
+      Period: {{last_month}}
+      Transactions processed: {{steps.1_fetch_transactions.output | length}}
+      Reconciled: {{steps.3_reconcile_accounts.output.matched | length}}
+      Discrepancies: {{steps.3_reconcile_accounts.output.unmatched | length}}
+      Tax documents: {{steps.6_prepare_lhdn_documents.output | length}}
+      Client reports: {{steps.7_compile_client_reports.output | length}}
+      
+      Next deadline: {{tax_filing_deadline}}
+
+on_error:
+  action: notification
+  type: whatsapp
+  message: "⚠️ Monthly tax prep error: {{error.message}}"
