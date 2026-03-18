@@ -2,21 +2,18 @@
   publish = "."
   command = "echo 'Static site - no build needed'"
 
+# Redirect rules
 [[redirects]]
-  from = "/install"
-  to = "/install.sh"
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
   status = 200
 
 [[redirects]]
-  from = "/install.sh"
+  from = "/i/*"
   to = "/install.sh"
   status = 200
 
-[[headers]]
-  for = "/*.sh"
-  [headers.values]
-    Content-Type = "text/plain"
-
+# Headers for security
 [[headers]]
   for = "/*"
   [headers.values]
@@ -24,3 +21,7 @@
     X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# API functions (for backend)
+[functions]
+  directory = "netlify/functions"
